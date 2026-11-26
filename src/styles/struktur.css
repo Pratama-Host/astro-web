@@ -315,3 +315,280 @@
   color: var(--accent-text, var(--accent));
   transform: translateY(-2px) scale(1.1);
 }
+
+/* Developer portfolio visual language, scoped to the organization page. */
+#main-content.struktur-page {
+  --dev-frame: #0a0a0a;
+  --dev-paper: #f4f1e8;
+  --dev-surface: #fffdf8;
+  --dev-ink: #111111;
+  --dev-yellow: #f5cd32;
+  --dev-cyan: #32cfc2;
+  --dev-red: #d90b46;
+  padding: clamp(30px, 5vw, 58px) clamp(18px, 4vw, 38px) clamp(48px, 7vw, 78px);
+  color: var(--dev-ink);
+  background-color: var(--dev-frame);
+  background-image:
+    repeating-linear-gradient(0deg, transparent 0, transparent 2px, rgba(255,255,255,.025) 2px, rgba(255,255,255,.025) 4px),
+    repeating-linear-gradient(90deg, transparent 0, transparent 2px, rgba(255,255,255,.025) 2px, rgba(255,255,255,.025) 4px);
+}
+
+#main-content.struktur-page > .wadah {
+  position: relative;
+  isolation: isolate;
+  max-width: 1120px;
+  padding: clamp(22px, 4.2vw, 48px);
+  border: 6px solid var(--dev-ink);
+  background: var(--dev-paper);
+  box-shadow: 10px 10px 0 var(--dev-red), 14px 14px 0 var(--dev-ink);
+}
+
+#main-content.struktur-page > .wadah::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: radial-gradient(rgba(17, 17, 17, 0.1) 1px, transparent 1px);
+  background-size: 9px 9px;
+  pointer-events: none;
+}
+
+.struktur-page .sec-head {
+  position: relative;
+  z-index: 1;
+  max-width: 760px;
+  margin: 0 auto clamp(28px, 4vw, 44px);
+  padding: 18px 18px 20px;
+  border: 4px solid var(--dev-ink);
+  background: var(--dev-surface);
+  box-shadow: 6px 6px 0 var(--dev-ink);
+  text-align: left;
+}
+
+.struktur-page .sec-tag {
+  display: inline-block;
+  margin: 0 0 14px;
+  padding: 5px 11px;
+  border: 3px solid var(--dev-ink);
+  border-radius: 0;
+  background: var(--dev-yellow);
+  box-shadow: 3px 3px 0 var(--dev-ink);
+  color: var(--dev-ink);
+  font-family: "Fira Code", "Courier New", monospace;
+  font-size: var(--text-xs);
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  transform: rotate(-1.5deg);
+}
+
+.struktur-page .sec-title {
+  margin: 0 0 12px;
+  padding: 0 0 12px;
+  border-bottom: 5px solid var(--dev-ink);
+  color: var(--dev-ink);
+  font-family: "Rajdhani", "Arial Black", sans-serif;
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  font-weight: 900;
+  letter-spacing: -0.035em;
+  line-height: 1;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.struktur-page .sec-title::after {
+  display: none;
+}
+
+.struktur-page .deskripsi-seksi {
+  max-width: 62ch;
+  margin: 0;
+  color: #444444;
+  font-size: clamp(0.9rem, 0.86rem + 0.2vw, 1rem);
+  line-height: 1.65;
+}
+
+.struktur-page .org-wrap {
+  position: relative;
+  z-index: 1;
+  padding: clamp(16px, 3vw, 28px) clamp(10px, 2vw, 20px) 36px;
+  border: 4px solid var(--dev-ink);
+  background: var(--dev-surface);
+  box-shadow: 7px 7px 0 var(--dev-ink);
+  scrollbar-color: var(--dev-red) transparent;
+}
+
+.struktur-page .org-row {
+  gap: clamp(14px, 3vw, 30px);
+  padding: 16px 0;
+}
+
+.struktur-page .org-card,
+.struktur-page .org-card.is-wali {
+  width: clamp(158px, 29vw, 205px);
+  min-height: 190px;
+  padding: 22px 15px 18px;
+  border: 4px solid var(--dev-ink);
+  border-radius: 0;
+  background:
+    radial-gradient(circle, rgba(17,17,17,.08) 1px, transparent 1px) 0 0 / 9px 9px,
+    var(--dev-surface);
+  box-shadow: 5px 5px 0 var(--dev-ink);
+  color: var(--dev-ink);
+  isolation: auto;
+  transform: rotate(-0.7deg);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.struktur-page .org-card:nth-child(even) {
+  transform: rotate(0.8deg);
+}
+
+.struktur-page .org-card::before,
+.struktur-page .org-card::after {
+  display: none;
+}
+
+.struktur-page .org-card.is-wali {
+  width: clamp(210px, 40vw, 250px);
+  min-height: 212px;
+  padding-top: 24px;
+  background:
+    radial-gradient(circle, rgba(17,17,17,.09) 1px, transparent 1px) 0 0 / 9px 9px,
+    var(--dev-yellow);
+}
+
+@media (hover: hover) {
+  .struktur-page .org-card:hover {
+    z-index: 4;
+    transform: translateY(-5px) rotate(0);
+    box-shadow: 8px 8px 0 var(--dev-red), 11px 11px 0 var(--dev-ink);
+  }
+}
+
+.struktur-page .org-card:active {
+  transform: translate(2px, 2px) rotate(0);
+  box-shadow: 2px 2px 0 var(--dev-ink);
+}
+
+.struktur-page .org-card:focus-visible {
+  outline: 3px solid var(--dev-red);
+  outline-offset: 4px;
+}
+
+.struktur-page .org-card .avatar.lg,
+.struktur-page .org-card.is-wali .avatar.lg {
+  width: 76px;
+  height: 76px;
+  margin-bottom: 4px;
+  border: 4px solid var(--dev-ink);
+  border-radius: 50%;
+  background: var(--dev-ink);
+  color: var(--dev-yellow);
+  box-shadow: 4px 4px 0 rgba(17, 17, 17, 0.28);
+}
+
+.struktur-page .org-card.is-wali .avatar.lg {
+  width: 88px;
+  height: 88px;
+}
+
+.struktur-page .org-card-name {
+  margin-top: 12px;
+  color: var(--dev-ink);
+  font-family: "Rajdhani", "Arial Black", sans-serif;
+  font-size: 1.1rem;
+  font-weight: 900;
+  letter-spacing: -0.015em;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.struktur-page .org-card-pos {
+  margin-top: 9px;
+  padding: 4px 10px;
+  border: 2px solid var(--dev-ink);
+  border-radius: 0;
+  background: var(--dev-cyan);
+  box-shadow: 2px 2px 0 var(--dev-ink);
+  color: var(--dev-ink);
+  font-family: "Fira Code", "Courier New", monospace;
+  font-size: var(--text-xs);
+  font-weight: 800;
+  letter-spacing: 0.035em;
+}
+
+.struktur-page .org-card.is-wali .org-card-pos {
+  background: var(--dev-red);
+  color: #ffffff;
+}
+
+.struktur-page .org-card-desc {
+  border-top: 2px dashed rgba(17, 17, 17, 0.3);
+  color: #383838;
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+.struktur-page .org-connector {
+  width: 4px;
+  height: 34px;
+  background: var(--dev-ink);
+  box-shadow: none;
+}
+
+.struktur-page .org-connector::after {
+  width: 12px;
+  height: 12px;
+  border: 3px solid var(--dev-ink);
+  border-radius: 0;
+  background: var(--dev-yellow);
+  box-shadow: 2px 2px 0 var(--dev-red);
+  transform: translateX(-50%) rotate(45deg);
+}
+
+@media (max-width: 640px) {
+  #main-content.struktur-page {
+    padding: 28px 16px 48px;
+  }
+  #main-content.struktur-page > .wadah {
+    padding: 18px 14px 24px;
+    border-width: 4px;
+    box-shadow: 6px 6px 0 var(--dev-red), 9px 9px 0 var(--dev-ink);
+  }
+  .struktur-page .sec-head {
+    margin-bottom: 24px;
+    padding: 15px 14px 16px;
+    border-width: 3px;
+    box-shadow: 4px 4px 0 var(--dev-ink);
+  }
+  .struktur-page .org-wrap {
+    padding: 14px 8px 24px;
+    border-width: 3px;
+    box-shadow: 4px 4px 0 var(--dev-ink);
+  }
+  .struktur-page .org-row {
+    gap: 12px;
+    padding: 12px 0;
+  }
+  .struktur-page .org-card {
+    width: min(174px, calc(50% - 6px));
+    min-height: 188px;
+    padding: 18px 10px 15px;
+  }
+  .struktur-page .org-card.is-wali {
+    width: min(224px, 100%);
+  }
+  .struktur-page .org-card-name {
+    min-height: 2.3em;
+    justify-content: center;
+    font-size: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .struktur-page .org-card {
+    transition: none;
+    transform: none;
+  }
+}

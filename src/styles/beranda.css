@@ -152,6 +152,24 @@
   margin: 0 auto;
 }
 
+.intro-skip {
+  min-height: 44px;
+  margin: 18px auto 0;
+  border: 1px solid rgba(var(--accent-rgb), 0.55);
+  border-radius: 999px;
+  padding: 8px 18px;
+  background: rgba(0, 0, 0, 0.72);
+  color: #fff;
+  font-family: "Fira Code", monospace;
+  font-size: var(--text-xs);
+  cursor: pointer;
+}
+
+.intro-skip:hover {
+  border-color: #fff;
+  background: rgba(var(--accent-rgb), 0.16);
+}
+
 .intro-terminal {
   margin-top: 24px;
   font-family: "Fira Code", monospace;
@@ -168,6 +186,20 @@
   border-left: 2px solid rgba(var(--accent-rgb), 0.3);
   padding-left: 12px;
   pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #intro,
+  .intro-grid,
+  .intro-scan,
+  .intro-word,
+  .intro-word::before,
+  .intro-word::after,
+  .intro-sub,
+  .intro-bar {
+    animation: none;
+    transition: none;
+  }
 }
 
 /* HERO */

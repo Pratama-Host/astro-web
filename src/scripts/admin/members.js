@@ -42,7 +42,26 @@ function renderMembers() {
   }
   for (const m of rows) {
     const tr = document.createElement("tr");
-    for (const v of [m.nama, m.nis, m.kelas, m.jabatan || "Anggota"])
+    const nameCell = document.createElement("td");
+    nameCell.className = "member-name-cell";
+    const avatar = safeText(
+      "span",
+      (m.nama || "?")
+        .trim()
+        .split(/\s+/)
+        .slice(0, 2)
+        .map((part) => part[0])
+        .join("")
+        .toUpperCase(),
+      "member-avatar",
+    );
+    avatar.setAttribute("aria-hidden", "true");
+    const identity = document.createElement("div");
+    identity.className = "member-identity";
+    identity.append(avatar, safeText("span", m.nama || "—", "member-name"));
+    nameCell.append(identity);
+    tr.append(nameCell);
+    for (const v of [m.nis, m.kelas, m.jabatan || "Anggota"])
       tr.append(safeText("td", v || "—"));
     const status = document.createElement("td");
     status.append(

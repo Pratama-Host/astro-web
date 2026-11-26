@@ -1,5 +1,6 @@
 ---
 const pageTitle = 'CMS Admin — TKJ XII-9';
+import Icon from '../../components/Icon.astro';
 import '../../styles/admin.css';
 ---
 <!doctype html>
@@ -16,16 +17,25 @@ import '../../styles/admin.css';
   <a class="admin-skip-link" href="#login-screen">Lewati ke konten utama</a>
   <main id="login-screen" class="login-wrap" aria-label="Login administrator">
     <div class="login-card">
-      <div class="brand-mark">XII9</div>
-      <p class="eyebrow">TKJ XII-9 · Content Management</p>
-      <h1>Masuk ke CMS</h1>
-      <p class="muted">Kelola konten, anggota, galeri, media, dan pengaturan website dari satu tempat.</p>
-      <form id="login-form" class="grid" style="gap:12px;margin-top:22px">
-        <div class="field"><label for="admin-password">Password admin</label><input id="admin-password" type="password" autocomplete="current-password" required /></div>
-        <button class="btn" id="login-button" type="submit">Masuk ke dashboard</button>
-        <p id="login-status" class="status" role="status"></p>
-      </form>
-      <a class="muted small" href="/pengembang" style="display:inline-block;margin-top:16px">← Kembali ke website</a>
+      <div class="login-aside" aria-hidden="true">
+        <div class="login-aside-glow"></div>
+        <div class="brand-mark">XII9</div>
+        <p class="eyebrow">TKJ XII-9 · Control Center</p>
+        <h2>Kelola kelas dari satu ruang kerja.</h2>
+        <p>Publikasikan konten, perbarui anggota, atur galeri, dan pantau sistem dengan alur yang lebih teratur.</p>
+        <div class="login-aside-meta"><span>CMS aman</span><span>Supabase terhubung</span></div>
+      </div>
+      <div class="login-form-panel">
+        <p class="eyebrow">Administrator</p>
+        <h1>Masuk ke CMS</h1>
+        <p class="muted login-lead">Gunakan password admin untuk membuka dashboard pengelolaan website.</p>
+        <form id="login-form" class="grid" style="gap:14px;margin-top:24px">
+          <div class="field"><label for="admin-password">Password admin</label><input id="admin-password" type="password" autocomplete="current-password" placeholder="Masukkan password" required /></div>
+          <button class="btn" id="login-button" type="submit"><span>Masuk ke dashboard</span><span aria-hidden="true">→</span></button>
+          <p id="login-status" class="status" role="status"></p>
+        </form>
+        <a class="muted small login-back" href="/pengembang">← Kembali ke website</a>
+      </div>
     </div>
   </main>
 
@@ -34,20 +44,20 @@ import '../../styles/admin.css';
       <div class="brand"><div class="brand-mark">XII9</div><div><strong>TKJ XII-9 CMS</strong><small>Website Control Center</small></div></div>
       <nav class="admin-navigation" aria-label="Navigasi dashboard">
       <div class="nav-group">Ringkasan</div>
-      <button type="button" class="nav-btn active" data-view="dashboard"><span class="ic">▦</span> Dashboard</button>
+      <button type="button" class="nav-btn active" data-view="dashboard"><Icon name="grid" size={18} class="ic" /> Dashboard</button>
       <div class="nav-group">Konten website</div>
-      <button type="button" class="nav-btn" data-view="members"><span class="ic">♙</span> Anggota</button>
-      <button type="button" class="nav-btn" data-view="gallery"><span class="ic">▧</span> Galeri</button>
-      <button type="button" class="nav-btn" data-view="announcements"><span class="ic">◷</span> Pengumuman & agenda</button>
-      <button type="button" class="nav-btn" data-view="content"><span class="ic">✎</span> Konten & profil</button>
-      <button type="button" class="nav-btn" data-view="collections"><span class="ic">✦</span> Guru & keahlian</button>
-      <button type="button" class="nav-btn" data-view="sections"><span class="ic">▤</span> Section halaman</button>
+      <button type="button" class="nav-btn" data-view="members"><Icon name="users" size={18} class="ic" /> Anggota</button>
+      <button type="button" class="nav-btn" data-view="gallery"><Icon name="image" size={18} class="ic" /> Galeri</button>
+      <button type="button" class="nav-btn" data-view="announcements"><Icon name="calendar" size={18} class="ic" /> Pengumuman & agenda</button>
+      <button type="button" class="nav-btn" data-view="content"><Icon name="story" size={18} class="ic" /> Konten & profil</button>
+      <button type="button" class="nav-btn" data-view="collections"><Icon name="medal" size={18} class="ic" /> Guru & keahlian</button>
+      <button type="button" class="nav-btn" data-view="sections"><Icon name="layers" size={18} class="ic" /> Section halaman</button>
       <div class="nav-group">Pengaturan website</div>
-      <button type="button" class="nav-btn" data-view="appearance"><span class="ic">◐</span> Tampilan & media</button>
-      <button type="button" class="nav-btn" data-view="navigation"><span class="ic">☷</span> Navigasi</button>
-      <button type="button" class="nav-btn" data-view="seo"><span class="ic">✎</span> Pengembang & SEO</button>
-      <button type="button" class="nav-btn" data-view="media"><span class="ic">▣</span> Media library</button>
-      <button type="button" class="nav-btn" data-view="system"><span class="ic">⚙</span> Sistem & backup</button>
+      <button type="button" class="nav-btn" data-view="appearance"><Icon name="palette" size={18} class="ic" /> Tampilan & media</button>
+      <button type="button" class="nav-btn" data-view="navigation"><Icon name="menu" size={18} class="ic" /> Navigasi</button>
+      <button type="button" class="nav-btn" data-view="seo"><Icon name="search" size={18} class="ic" /> Pengembang & SEO</button>
+      <button type="button" class="nav-btn" data-view="media"><Icon name="camera" size={18} class="ic" /> Media library</button>
+      <button type="button" class="nav-btn" data-view="system"><Icon name="shield" size={18} class="ic" /> Sistem & backup</button>
       </nav>
       <div class="sidebar-bottom"><button type="button" id="logout-button" class="btn ghost" style="width:100%">Keluar dari admin</button><a href="/" class="muted small" style="display:block;margin:14px 4px 0">↗ Lihat website publik</a></div>
     </aside>
@@ -74,15 +84,28 @@ import '../../styles/admin.css';
           <div class="panel-head"><div><h2 id="member-form-title">Tambah anggota</h2><p class="muted small">NIS menjadi identitas unik anggota.</p></div><span id="member-dirty" class="badge hidden">Belum disimpan</span></div>
           <form id="member-form" class="grid">
             <input type="hidden" id="original_nis" />
-            <div class="grid two"><div class="field"><label for="member-nama">Nama lengkap *</label><input id="member-nama" maxlength="160" required /></div><div class="field"><label for="member-nis">NIS *</label><input id="member-nis" maxlength="40" required /></div><div class="field"><label for="member-kelas">Kelas</label><input id="member-kelas" value="XII-9" maxlength="40" /></div><div class="field"><label for="member-jabatan">Jabatan</label><input id="member-jabatan" maxlength="100" /></div><div class="field"><label for="member-foto">URL foto profil</label><input id="member-foto" type="url" /></div><div class="field"><label for="member-photo-file">Upload foto profil (opsional)</label><input id="member-photo-file" type="file" accept="image/*" /></div><div class="field"><label for="member-audio">URL audio profil</label><input id="member-audio" type="url" /></div><div class="field"><label for="member-audio-nama">Nama audio</label><input id="member-audio-nama" /></div><div class="field"><label for="member-foto-audio">URL foto audio</label><input id="member-foto-audio" type="url" /></div></div>
-            <div class="field"><label for="member-desc">Deskripsi</label><textarea id="member-desc"></textarea></div>
-            <div class="grid two"><div class="field"><label for="member-desc-audio">Deskripsi audio</label><textarea id="member-desc-audio"></textarea></div><div class="field"><label for="member-skills">Skill anggota (pisahkan dengan koma)</label><input id="member-skills" placeholder="Networking, Linux, Web Development" /></div></div>
-            <div class="field"><label for="member-social">Media sosial (JSON object)</label><textarea id="member-social" placeholder='{"instagram":"https://..."}'></textarea></div>
-            <div class="grid two"><div class="field"><label for="member-order">Urutan</label><input id="member-order" type="number" min="0" value="0" /></div><label class="checkline" style="align-self:end"><input id="member-visible" type="checkbox" checked /> Tampilkan di website publik</label></div>
+            <section class="member-form-section" aria-labelledby="member-identity-heading">
+              <div class="member-form-section-head"><span class="member-section-number">01</span><div><h3 id="member-identity-heading">Identitas anggota</h3><p>Informasi utama yang tampil pada daftar anggota.</p></div></div>
+              <div class="grid two"><div class="field"><label for="member-nama">Nama lengkap *</label><input id="member-nama" maxlength="160" required /></div><div class="field"><label for="member-nis">NIS *</label><input id="member-nis" maxlength="40" required /></div><div class="field"><label for="member-kelas">Kelas</label><input id="member-kelas" value="XII-9" maxlength="40" /></div><div class="field"><label for="member-jabatan">Jabatan</label><input id="member-jabatan" maxlength="100" /></div></div>
+            </section>
+            <section class="member-form-section" aria-labelledby="member-media-heading">
+              <div class="member-form-section-head"><span class="member-section-number">02</span><div><h3 id="member-media-heading">Foto & audio profil</h3><p>Tambahkan media profil anggota jika tersedia.</p></div></div>
+              <div class="grid two"><div class="field"><label for="member-foto">URL foto profil</label><input id="member-foto" type="url" /></div><div class="field"><label for="member-photo-file">Upload foto profil (opsional)</label><input id="member-photo-file" type="file" accept="image/*" /></div><div class="field"><label for="member-audio">URL audio profil</label><input id="member-audio" type="url" /></div><div class="field"><label for="member-audio-nama">Nama audio</label><input id="member-audio-nama" /></div><div class="field"><label for="member-foto-audio">URL foto audio</label><input id="member-foto-audio" type="url" /></div></div>
+            </section>
+            <section class="member-form-section" aria-labelledby="member-profile-heading">
+              <div class="member-form-section-head"><span class="member-section-number">03</span><div><h3 id="member-profile-heading">Profil & keahlian</h3><p>Deskripsi singkat dan kemampuan yang ingin ditampilkan.</p></div></div>
+              <div class="field"><label for="member-desc">Deskripsi</label><textarea id="member-desc"></textarea></div>
+              <div class="grid two"><div class="field"><label for="member-desc-audio">Deskripsi audio</label><textarea id="member-desc-audio"></textarea></div><div class="field"><label for="member-skills">Skill anggota (pisahkan dengan koma)</label><input id="member-skills" placeholder="Networking, Linux, Web Development" /></div></div>
+            </section>
+            <section class="member-form-section" aria-labelledby="member-publish-heading">
+              <div class="member-form-section-head"><span class="member-section-number">04</span><div><h3 id="member-publish-heading">Media sosial & publikasi</h3><p>Atur tautan, urutan, dan visibilitas profil.</p></div></div>
+              <div class="field"><label for="member-social">Media sosial (JSON object)</label><textarea id="member-social" placeholder='{"instagram":"https://..."}'></textarea></div>
+              <div class="grid two"><div class="field"><label for="member-order">Urutan</label><input id="member-order" type="number" min="0" value="0" /></div><label class="checkline" style="align-self:end"><input id="member-visible" type="checkbox" checked /> Tampilkan di website publik</label></div>
+            </section>
             <div class="form-actions"><button class="btn" id="save-member" type="submit">Simpan anggota</button><button class="btn ghost" id="reset-member" type="button">Batal / anggota baru</button></div><p id="member-status" class="status" role="status" aria-live="polite" aria-atomic="true"></p>
           </form>
         </div>
-        <div class="panel"><div class="panel-head"><div><h2>Daftar anggota</h2><p class="muted small" id="members-count">Memuat data…</p></div><div class="toolbar"><input id="member-search" class="control" placeholder="Cari nama, NIS, jabatan…" /><button type="button" class="btn ghost small-btn" id="refresh-members">Muat ulang</button></div></div><div class="table-wrap"><table><thead><tr><th>Nama</th><th>NIS</th><th>Kelas</th><th>Jabatan</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="members-table"><tr><td colspan="6">Memuat data…</td></tr></tbody></table></div></div>
+        <div class="panel members-list-panel"><div class="panel-head"><div><h2>Daftar anggota</h2><p class="muted small" id="members-count">Memuat data…</p></div><div class="toolbar"><label class="member-search"><Icon name="search" size={17} /><input id="member-search" class="control" aria-label="Cari anggota" placeholder="Cari nama, NIS, jabatan…" /></label><button type="button" class="btn ghost small-btn" id="refresh-members"><Icon name="refresh" size={16} /> Muat ulang</button></div></div><div class="table-wrap"><table><thead><tr><th>Nama</th><th>NIS</th><th>Kelas</th><th>Jabatan</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="members-table"><tr><td colspan="6">Memuat data…</td></tr></tbody></table></div></div>
       </section>
 
       <section id="view-gallery" class="view">

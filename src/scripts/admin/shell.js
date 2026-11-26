@@ -208,8 +208,23 @@ export async function loadDashboard() {
     ...cards.map(([label, value]) => {
       const card = document.createElement("div");
       card.className = "stats-card";
+      card.dataset.stat = label
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/(^-|-$)/g, "");
+      const icon = document.createElement("span");
+      icon.className = "stats-icon";
+      icon.setAttribute("aria-hidden", "true");
+      icon.textContent =
+        label === "Anggota" ? "01"
+        : label === "Foto galeri" ? "02"
+        : label === "Media library" ? "03"
+        : label === "Konten terkelola" ? "04"
+        : label === "Halaman SEO" ? "05"
+        : "06";
       card.append(
-        safeText("span", label),
+        icon,
+        safeText("span", label, "stats-label"),
         safeText("strong", String(value ?? 0)),
       );
       return card;

@@ -39,6 +39,8 @@ function jalankanIntroTerminal(intro, main) {
   const bar = document.getElementById("intro-bar");
   const pct = document.getElementById("intro-pct");
   const sub = document.getElementById("intro-sub");
+  const skip = document.getElementById("intro-skip");
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const phrases = [
     "Initializing TKJ XI-9...",
@@ -50,14 +52,32 @@ function jalankanIntroTerminal(intro, main) {
 
   let progress = 0;
   let phaseIdx = 0;
-  document.body.style.overflow = "hidden";
-  if (main) main.style.visibility = "hidden";
+  if (main) main.style.visibility = "visible";
 
-  const TOTAL_DURATION = 3500;
+  const TOTAL_DURATION = reduceMotion ? 0 : 3500;
   const INTERVAL = 50;
   const startTime = Date.now();
+  let timer = null;
 
-  const timer = setInterval(() => {
+  const closeIntro = () => {
+    if (timer) clearInterval(timer);
+    intro.classList.add("out");
+    sessionStorage.setItem("tkj-intro-done", "1");
+    setTimeout(() => {
+      intro.style.display = "none";
+      document.body.style.overflow = "";
+      tampilkanKontenIndeks();
+    }, reduceMotion ? 0 : 800);
+  };
+
+  skip?.addEventListener("click", closeIntro);
+
+  if (reduceMotion) {
+    closeIntro();
+    return;
+  }
+
+  timer = setInterval(() => {
     const elapsed = Date.now() - startTime;
     let tp = (elapsed / TOTAL_DURATION) * 100;
     progress = Math.min(100, Math.max(progress, tp));
@@ -76,16 +96,7 @@ function jalankanIntroTerminal(intro, main) {
 
     if (progress >= 100) {
       clearInterval(timer);
-      setTimeout(() => {
-        intro.classList.add("out");
-        if (main) main.style.visibility = "visible";
-        sessionStorage.setItem("tkj-intro-done", "1");
-        setTimeout(() => {
-          intro.style.display = "none";
-          document.body.style.overflow = "";
-          tampilkanKontenIndeks();
-        }, 800);
-      }, 500);
+      setTimeout(closeIntro, 500);
     }
   }, INTERVAL);
 }

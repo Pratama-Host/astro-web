@@ -7,7 +7,7 @@ import Layout from '../layouts/Layout.astro';
 
 <Layout
   title="404 — Halaman Tidak Ditemukan | TKJ XII-9"
-  description="Halaman yang kamu cari tidak ditemukan. Sistem mengalihkan kembali ke beranda TKJ XII-9 SMK Muhammadiyah Belitang."
+  description="Halaman yang kamu cari tidak ditemukan. Pilih beranda atau halaman anggota untuk melanjutkan penjelajahan situs TKJ XII-9."
 >
   <!-- Overlay & grid efek retro -->
   <div class="nf-overlay" aria-hidden="true"></div>
@@ -46,16 +46,6 @@ import Layout from '../layouts/Layout.astro';
       <a href="/anggota" class="tombol tombol-garis">
         <Icon name="fa-users" /> Database Anggota
       </a>
-    </div>
-
-    <div class="nf-redirect">
-      <div>
-        Mengalihkan otomatis dalam
-        <span id="timer" class="hl">10</span> detik...
-      </div>
-      <button class="nf-cancel-btn" id="cancel-timer">
-        Batalkan Pengalihan
-      </button>
     </div>
   </main>
 </Layout>
@@ -326,7 +316,7 @@ import Layout from '../layouts/Layout.astro';
         cls: "",
       },
       {
-        text: "RECOVERY_INITIATED: redirecting to node/HOME",
+        text: "RECOVERY_READY: pilih tujuan dari opsi di bawah",
         cls: "terminal-success",
       },
     ];
