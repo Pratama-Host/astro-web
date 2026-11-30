@@ -21,7 +21,7 @@ Seluruh perubahan berada pada branch `work/phase-2-3-ux-cms`, diturunkan dari `m
 | Tema mati | SELESAI DI SOURCE | CSS tema `red` dihapus karena runtime hanya mendukung dark/light/blue |
 | Header tablet | SELESAI DI SOURCE | Breakpoint 641–980px merapikan nav, icon dan identitas tahun |
 | Target sentuh | SELESAI SEBAGIAN | Kontrol header 44px; pengecualian 40px dipertahankan pada ≤360px |
-| CSS ratchet | SELESAI TERUKUR | `animasi.css` 33→31; `dasar.css` 19→17; `admin.css` 7→6 `!important` |
+| CSS ratchet | SELESAI TERUKUR | Baseline 295 deklarasi `!important` pada 11 stylesheet; reduced-motion guard disatukan pada `dasar.css`, duplikat `ui.css` dibuang |
 | Redesign semua halaman | PARSIAL | Shared finishing layer sebelumnya dipertahankan; belum ada redesign visual mendalam per halaman |
 | Pemecahan developer portfolio monolith | PARSIAL | Lapisan finishing/responsif dipisah ke `developer-portfolio-finish.css`; helper URL dan clipboard dipisah ke `developer-portfolio-utils.js`/`developer-portfolio-clipboard.js`; entry script utama masih perlu dipecah per domain |
 | Audit visual/WCAG seluruh viewport | BELUM DIVERIFIKASI | CI tidak menjalankan browser visual/keyboard audit pada viewport 320–1440px |
@@ -70,7 +70,7 @@ Seluruh perubahan berada pada branch `work/phase-2-3-ux-cms`, diturunkan dari `m
 
 ## Verifikasi
 
-CI branch akan dicatat setelah workflow GitHub Actions selesai. Status build/test terdahulu dari Fase 1 tidak digunakan sebagai bukti bagi perubahan Fase 2/3 ini.
+CI Fase 2/3 dan follow-up modularisasi sudah dijalankan pada GitHub Actions; detail final dicatat pada bagian berikut. Status build/test terdahulu dari Fase 1 tidak digunakan sebagai bukti bagi perubahan Fase 2/3.
 
 
 ## Verifikasi akhir — CI, merge, dan deployment clone
@@ -101,3 +101,32 @@ Fase 2 dan 3 telah **diimplementasikan, divalidasi CI, digabung, serta dideploy 
 ## Follow-up modularisasi — 1 Desember 2026
 
 Setelah PR #13, satu follow-up source branch memusatkan reduced-motion guard global ke `dasar.css` (termasuk `scroll-behavior: auto`) dan menghapus salinan duplikat dari `ui.css`. CSS ratchet baseline yang sekarang diuji: 295 deklarasi `!important` total. Portfolio finishing/responsif dipecah ke file baru; helper URL dan clipboard diekstrak ke modul terpisah dengan pengujian khusus. Pemisahan seluruh navigasi/quote/story controller portfolio masih bertahap.
+
+
+## Verifikasi follow-up modularisasi — PR #14
+
+- PR #14: **MERGED** — https://github.com/Pratama-Host/astro-web/pull/14
+- Merge commit: `e166f2ec623eda18965b86dd0a0f7d28319944a4`.
+- GitHub Actions CI run **#86**: **SUCCESS**
+  - `npm ci` — PASS
+  - `npm audit --audit-level=high` — PASS; 1 advisory moderate tetap ada
+  - `astro check` — 0 error, 0 warning, 3 hints
+  - ESLint — PASS
+  - Vitest — **22 test files, 107/107 tests PASS**
+  - `astro build` — PASS
+- Follow-up mencakup konsolidasi reduced-motion, stylesheet finishing portfolio terpisah, helper URL/clipboard, dan 7 test baru pada helper tersebut.
+- Worker Build Cloudflare untuk merge commit `e166f2ec623eda18965b86dd0a0f7d28319944a4`:
+  - Build UUID: `c5f01a4d-da50-4932-b677-e65e6dbb1eb7`
+  - `build_outcome=success`, selesai `2026-11-30 18:26:12 UTC`.
+  - Build log menyatakan membaca 25 file dari `dist/client`, mengunggah Worker, dan deploy command berhasil.
+- Worker clone `astro-web`:
+  - Deployment ID: `efcfd7be-9857-47fd-b4b8-b2837d8ed3b3`
+  - Version ID: `5a3b7545-bea0-448a-b51d-d0eadc939c3d`
+  - Waktu: `2026-11-30 18:26:06 UTC`
+  - Traffic: **100%** menuju version tersebut.
+- Metadata binding Worker tetap memuat `ADMIN_SESSION_SECRET` bertipe `secret_text`; nilai secret tidak dibaca.
+- Verifikasi browser eksternal tetap belum tersedia. Deployment dibuktikan dari Workers Build log dan metadata deployment; halaman publik tidak diklaim telah diuji dengan browser.
+
+## Status akhir Fase 2/3
+
+PR #13 dan follow-up PR #14 sudah digabung. CI terbaru lulus, dan Cloudflare production-clone menerima deployment dari merge PR #14. Pekerjaan ini tidak melakukan perubahan Supabase, Storage, konten CMS live, atau production utama. Daftar batas teknis pada laporan tetap merupakan backlog terukur (visual WCAG/E2E, modularisasi penuh controller portfolio, RBAC/revokasi session, dan batas 10.000 entri scan media).
