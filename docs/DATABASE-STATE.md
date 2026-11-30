@@ -132,3 +132,60 @@ Tidak ada record individual yang diambil ke dokumen ini.
 6. **P1 — default privilege scope:** source migration hardening menyasar default ACL creator `postgres` dan `supabase_admin`; verifikasi role creator sebenarnya pada target disposable sebelum penerapan.
 
 Dokumen `RECONCILIATION-2026-11-13.md` adalah snapshot historis dan tidak ditimpa; gunakan dokumen ini untuk hasil inspeksi pada 14 November 2026.
+
+
+---
+
+## Addendum read-only — 1 Desember 2026
+
+### Identitas dan migration history terkini
+
+- Target yang diinspeksi: Supabase project ref `qwffhznzcjorhapzzklr`, nama `astro`, region `ap-southeast-1`, PostgreSQL `17.11.0.011`, status `ACTIVE_HEALTHY`.
+- Pemilik proyek sebelumnya menegaskan bahwa ref ini adalah **production-clone** dan boleh diubah; production utama tetap dilarang disentuh.
+- Supabase MCP melaporkan **42 migration versions**.
+- Repository `main` saat snapshot ini memiliki **15 file** pada `supabase/migrations/`.
+- Perbedaan ini lebih besar daripada sekadar satu migration yang tertunda. Remote memuat rangkaian migration 26–30 November yang tidak tersedia utuh sebagai source lokal, termasuk `backup_dry_run_merge_replace`, `backup_preview_fingerprint`, `legacy_rpc_compatibility`, serta provisioning admin/session. Jangan jalankan `db push`, `migration repair`, reset, atau migration lama pada target mana pun sebelum rekonsiliasi lengkap dan pengujian disposable.
+
+### Verifikasi RPC backup aktif
+
+Pemeriksaan membaca definisi fungsi, konfigurasi search path, owner, serta execute privileges. Tidak ada payload CMS atau record individual yang dikeluarkan.
+
+| RPC | Implementasi aktif | Hak execute |
+|---|---|---|
+| `export_tkj_cms_backup()` | `SECURITY INVOKER`, owner `postgres`, search path `pg_catalog, public` | `service_role` saja dari role yang diperiksa |
+| `restore_tkj_cms_backup(jsonb, uuid, text)` | Wrapper kompatibilitas; jalur merge menggunakan fingerprint state saat ini | `service_role` saja |
+| `restore_tkj_cms_backup(jsonb, text, text, uuid, text)` | Fungsi inti; mendukung mode `merge|replace`, expected state fingerprint, actor context, snapshot sebelum restore | `service_role` saja |
+
+Untuk semua overload di atas, pemeriksaan `has_function_privilege` menyatakan `anon_execute=false` dan `authenticated_execute=false`. Dua overload restore memakai `SECURITY DEFINER` dan search path tetap `pg_catalog, public, backup_private`; akses execute publik tetap dicabut.
+
+Source API saat ini memanggil wrapper kompatibilitas dengan argumen `p_bundle` saja, sehingga jalur aplikasi tetap merge/upsert dan tidak mengaktifkan replace. Jangan membuka mode replace dari UI sebelum preview/fingerprint/konfirmasi dan kontrak source benar-benar selaras dengan fungsi remote.
+
+### Pemeriksaan export tanpa menampilkan payload
+
+`public.export_tkj_cms_backup()` dijalankan dalam query read-only; hanya nama section, tipe JSON, dan jumlah baris yang ditampilkan.
+
+| Section | Bentuk | Jumlah |
+|---|---|---:|
+| `site_settings` | array | 1 |
+| `anggota` | array | 20 |
+| `galeri` | array | 21 |
+| `guru` | array | 3 |
+| `skills` | array | 6 |
+| `announcements` | array | 0 |
+| `agenda_events` | array | 0 |
+| `site_pages` | array | 0 |
+| `site_page_drafts` | array | 0 |
+| `site_navigation` | array | 8 |
+| `site_sections` | array | 15 |
+| `media_assets` | array | 2 |
+| `content_revisions` | array | 10 |
+| `admin_audit_logs` | array | 19 |
+
+RPC export masih mengeluarkan `admin_audit_logs`; endpoint source membuang bagian append-only ini melalui `stripAuditLogsFromBackup()` sebelum membuat file unduhan. Jumlah di atas agregat saja; tidak ada isi record/NIS yang dibaca ke laporan.
+
+### Health/advisor status dan batas
+
+- Supabase Issues: pemeriksaan security, performance, dan health berstatus `complete`; hasil `warning` yang diminta kosong.
+- Tidak ada DDL, DML, import/restore, perubahan Storage, atau penerapan migration pada sesi inspeksi ini.
+- Keberadaan section dan privilege terverifikasi read-only. Restore round-trip belum dijalankan karena `supabase/smoke/cms-rpc-smoke.sql` ditandai untuk project disposable dan mengunci/mengubah sementara beberapa tabel sebelum `ROLLBACK`.
+- Full PostgreSQL dump, off-site Storage copy, checksum manifest, dan restore drill tetap belum terbukti.
