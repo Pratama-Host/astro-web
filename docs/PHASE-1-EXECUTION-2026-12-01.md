@@ -2,11 +2,12 @@
 
 ## Status
 
-**SOURCE IMPLEMENTATION: CI RE-RUN REQUIRED AFTER BACKUP CRYPTO CHANGES**  
-**SUPABASE PRODUCTION-CLONE: DATABASE CHANGES APPLIED AND SMOKE TESTS PASS**  
-**MAIN / PRODUCTION UTAMA: NOT TOUCHED; NO DEPLOYMENT**
+**FASE 1 SOURCE: MERGED + CI PASS**  
+**SUPABASE PRODUCTION-CLONE: DATABASE CHANGES APPLIED + SMOKE TESTS PASS**  
+**CLOUDFLARE CLONE WORKER: DEPLOYED**  
+**PRODUCTION UTAMA: NOT TOUCHED**
 
-Source berada pada branch `work/phase-1-trusted-data` dan Pull Request #10. Semua perubahan database pada sesi ini diterapkan ke Supabase project `qwffhznzcjorhapzzklr` yang oleh pemilik proyek dinyatakan sebagai production-clone. Tidak ada DDL, data mutation, Storage mutation, atau deployment yang diarahkan ke production utama.
+Source Fase 1 awal digabung melalui PR #10; pekerjaan database, enkripsi backup, dan retensi dilanjutkan melalui PR #12, lalu digabung ke `main` pada commit `5b53f2e0c995d66e134c4f54db170de347852d9b`. Semua perubahan database diterapkan ke Supabase project `qwffhznzcjorhapzzklr` yang dinyatakan pemilik proyek sebagai production-clone. Cloudflare Worker clone `astro-web` kemudian ter-deploy otomatis. Production utama tidak disentuh.
 
 ## Implementasi Fase 1
 
@@ -58,7 +59,7 @@ Perubahan enkripsi backup dan UI import/export baru saja ditambahkan setelah CI 
 
 ## Batas yang masih berlaku
 
-- Tidak ada deployment ke Cloudflare Worker dalam pekerjaan ini.
+- Cloudflare Worker clone `astro-web` telah menerima deployment versi di atas. Tidak ada deployment yang diarahkan ke production utama.
 - Tidak ada perubahan pada production utama.
 - Bucket Storage tetap publik; mitigasi token acak berlaku untuk objek baru, sedangkan media lama tetap memiliki path lama.
 - Snapshot internal tidak memakai application-level encryption; aksesnya dibatasi oleh schema privat dan RLS.
