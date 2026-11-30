@@ -28,7 +28,7 @@ const fmtDate = new Intl.DateTimeFormat('id-ID', { dateStyle: 'long', timeZone: 
 
     <section aria-labelledby="pengumuman-title">
       <h2 id="pengumuman-title" class="sec-title">Pengumuman</h2>
-      {live.length === 0 ? <p role="status">Belum ada pengumuman aktif.</p> : (
+      {live.length === 0 ? <p role="status">Belum ada pengumuman aktif. Informasi baru akan ditampilkan setelah diterbitkan oleh pengelola kelas.</p> : (
         <ul class="card-list" style="list-style:none;padding:0;display:grid;gap:12px">
           {live.map((item) => (
             <li class="card">
@@ -45,7 +45,7 @@ const fmtDate = new Intl.DateTimeFormat('id-ID', { dateStyle: 'long', timeZone: 
 
     <section aria-labelledby="agenda-title">
       <h2 id="agenda-title" class="sec-title">Agenda Mendatang</h2>
-      {upcoming.length === 0 ? <p role="status">Belum ada agenda mendatang.</p> : (
+      {upcoming.length === 0 ? <p role="status">Belum ada agenda mendatang. Periksa kembali halaman ini untuk melihat jadwal kegiatan terbaru.</p> : (
         <ul class="card-list" style="list-style:none;padding:0;display:grid;gap:12px">
           {upcoming.map((event) => (
             <li class="card">

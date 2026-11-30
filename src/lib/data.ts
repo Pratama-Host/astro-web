@@ -2,6 +2,7 @@ import fallbackData from '../data/G.json';
 import { getSupabaseAdmin, getSupabasePublic, getStorageBucket } from './supabase';
 import { createTtlCache } from './ttl-cache';
 import { deepMergeJson as deepMerge } from './safe-deep-merge';
+import { buildHomepageStats } from './homepage-stats';
 import { isAdminRequest } from './admin-auth';
 import { PUBLIC_GALLERY_COLUMNS, PUBLIC_MEMBER_COLUMNS, SHOW_MEMBER_NIS, stripPrivateMemberFields } from './public-data-policy';
 
@@ -35,6 +36,7 @@ function cloneFallback(client?: NonNullable<ReturnType<typeof getSupabaseAdmin>>
   const cleaned = resolveFallbackAssets(copy) as JsonRecord;
   if (Array.isArray(cleaned.namaSiswa)) cleaned.namaSiswa = cleaned.namaSiswa.map(stripPrivateMemberFields);
   if (Array.isArray(cleaned.galeri)) cleaned.galeri = cleaned.galeri.filter((item: JsonRecord) => item?.src);
+  cleaned.stats = buildHomepageStats(cleaned);
   return cleaned;
 }
 
@@ -312,6 +314,7 @@ export async function getSiteData(): Promise<JsonRecord> {
     if (!skillsResult.error && skillsResult.data) {
       result.skills = skillsResult.data.map((row) => ({ nama: row.nama, level: row.level, icon: row.icon, desc: row.deskripsi }));
     }
+    result.stats = buildHomepageStats(result);
     return result;
   } catch (error) {
     logDataError('getSiteData', error);

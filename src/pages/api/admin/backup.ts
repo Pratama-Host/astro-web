@@ -52,8 +52,7 @@ function validateBackupPayload(body: Record<string, unknown>): string | null {
 
   for (const table of TABLES) {
     const rows = body[table];
-    // Restore writes one new audit entry, so preserve room below the shared 100k ceiling.
-    const rowLimit = table === 'admin_audit_logs' ? MAX_ROWS_PER_TABLE - 1 : MAX_ROWS_PER_TABLE;
+    const rowLimit = MAX_ROWS_PER_TABLE;
     if (!Array.isArray(rows) || rows.length > rowLimit || rows.some((row) => !isPlainRecord(row))) {
       return `Data ${table} tidak valid atau melebihi ${rowLimit.toLocaleString('id-ID')} baris.`;
     }
