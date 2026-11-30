@@ -26,7 +26,7 @@ Aturan: `color: var(--accent)` dilarang untuk teks (tes `css-quality` akan gagal
 `tests/css-quality.test.ts` mengunci: jumlah `!important` per file tidak boleh naik (turunkan angka baseline saat membersihkan), tidak ada font < 12px, tidak ada teks beraksen mentah, token kontras tetap ada.
 
 ## Utang yang disengaja
-Sekitar 325 `!important` belum dihapus: menghapusnya tanpa pemeriksaan visual berisiko merusak tampilan. Kerjakan per file (mulai `animasi.css`, `ui.css`, `tombol.css`, `anggota.css`) dengan tangkapan layar sebelum/sesudah, lalu turunkan baseline.
+Baseline CI saat ini mengunci **295 deklarasi `!important`** di seluruh stylesheet yang memiliki baseline. Jumlah ini turun dibanding baseline terdahulu; penghapusan selanjutnya tetap dilakukan per file dengan pemeriksaan visual, lalu angka baseline diturunkan. Jangan menghapus aturan hanya untuk memperbaiki angka bila cascade atau identitas tema bisa berubah.
 
 
 ## Token sistem terpadu — 1 Desember 2026
@@ -51,7 +51,7 @@ Radius, skala tipografi, dan transisi dasar yang telah ada tetap dipakai. Hindar
 - Tema merah yang tidak didukung oleh siklus tema (dark/light/blue) dihapus dari stylesheet dasar.
 - Jumlah `!important` berhasil diturunkan pada `animasi.css` (33→31), `dasar.css` (19→17), dan `admin.css` (7→6). Baseline CI diperbarui untuk mengunci perbaikan tersebut.
 
-Fase 2 masih memerlukan inspeksi visual browser pada viewport 320, 360, 390, 768, 1024, dan 1440px. CI build dan tes CSS tidak menggantikan uji visual maupun audit WCAG manual. Pemecahan penuh `developer-portfolio.css/js` juga belum dilakukan; perubahan monolitiknya perlu dijalankan per modul dengan visual regression, bukan dipotong secara mekanis.
+Fase 2 masih memerlukan inspeksi visual browser pada viewport 320, 360, 390, 768, 1024, dan 1440px. CI build dan tes CSS tidak menggantikan uji visual maupun audit WCAG manual. Lapisan finishing/responsif portfolio sudah dipisahkan ke `developer-portfolio-finish.css`; helper URL dan clipboard juga dipisahkan ke modul JavaScript. Entry stylesheet dan script utama masih cukup besar dan perlu dipecah bertahap per domain (navigasi, cerita, quotes, animasi) dengan visual regression.
 
 ## Implementasi CMS/operasional — Fase 3
 
