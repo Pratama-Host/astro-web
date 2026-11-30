@@ -8,7 +8,7 @@ Fase ini memilih pengujian yang bisa dijalankan otomatis tanpa kredensial admin 
 - Script `scripts/smoke-live.mjs` mengirim GET read-only ke halaman publik production-clone: `/`, `/pengembang`, `/anggota`, `/struktur`, `/tkj`, dan `/galeri`.
 - Setiap rute harus mengembalikan HTTP 200, Content-Type HTML, dan body lebih dari 100 byte.
 - Permintaan memiliki timeout 20 detik dan maksimal tiga percobaan.
-- Script melaporkan keberadaan lima security headers sebagai peringatan diagnostik; header yang belum ada tidak otomatis dianggap gagal karena konfigurasi header aktual belum diverifikasi melalui browser/HTTP dari sesi pengerjaan ini.
+- Script melaporkan keberadaan lima security headers sebagai peringatan diagnostik. Live smoke awal menemukan `Strict-Transport-Security` belum ada pada keenam respons. Middleware kemudian diperbarui untuk mengirim HSTS hanya pada request HTTPS (`max-age=31536000`); penerapan live menunggu merge/deployment dan harus dikonfirmasi oleh smoke run berikutnya.
 
 ## Batas dan keamanan
 
@@ -20,4 +20,4 @@ Fase ini memilih pengujian yang bisa dijalankan otomatis tanpa kredensial admin 
 
 ## Status verifikasi
 
-Status CI dan hasil eksekusi live smoke harus diisi setelah workflow dijalankan pada branch/PR. File workflow tersedia sebagai implementasi; keberhasilan monitoring berkala belum boleh diklaim sebelum ada run sukses.
+CI PR #15 sebelum perbaikan HSTS: PASS (`npm ci`, `npm audit --audit-level=high`, Astro check 0 error/0 warning/3 hints, ESLint, Vitest 22 file/107 test, Astro build). Live smoke PR #15: PASS untuk keenam rute sebelum perubahan HSTS masuk ke deployment (keenam HTTP 200, HTML valid). HSTS fix sudah masuk branch, tetapi belum live-verified sampai Worker clone menerima deployment baru dan monitor berjalan kembali. Monitoring berkala belum dapat diklaim aktif teruji sebelum ada run terjadwal setelah deployment.
