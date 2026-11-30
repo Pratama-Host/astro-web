@@ -112,13 +112,15 @@ BEGIN
   IF EXISTS (
     SELECT 1 FROM pg_default_acl d
     CROSS JOIN LATERAL aclexplode(d.defaclacl) acl
-    WHERE d.defaclnamespace = 'public'::regnamespace
+    WHERE d.defaclrole = 'postgres'::regrole
+      AND d.defaclnamespace = 'public'::regnamespace
       AND d.defaclobjtype IN ('r', 'S')
       AND acl.grantee IN ('anon'::regrole, 'authenticated'::regrole)
   ) OR EXISTS (
     SELECT 1 FROM pg_default_acl d
     CROSS JOIN LATERAL aclexplode(d.defaclacl) acl
-    WHERE d.defaclobjtype = 'f'
+    WHERE d.defaclrole = 'postgres'::regrole
+      AND d.defaclobjtype = 'f'
       AND (d.defaclnamespace = 0 OR d.defaclnamespace = 'public'::regnamespace)
       AND acl.grantee IN (0, 'anon'::regrole, 'authenticated'::regrole)
       AND acl.privilege_type = 'EXECUTE'

@@ -11,6 +11,7 @@ import {
   purgePublicSiteCache,
 } from '../../../lib/cms-admin';
 import { normalizeBackupSections, stripAuditLogsFromBackup, validateAgendaBackupRows, validateAnnouncementBackupRows } from '../../../lib/backup-validation';
+import { decryptCmsBackup, encryptCmsBackup, isEncryptedBackupEnvelope } from '../../../lib/backup-crypto';
 
 export const prerender = false;
 
@@ -137,7 +138,13 @@ export const GET: APIRoute = async ({ request }) => {
 
   // Audit history is append-only and must not be exported as restorable CMS content.
   // Keep backward compatibility: restore accepts legacy bundles but ignores this field.
-  const serialized = JSON.stringify(stripAuditLogsFromBackup(data), null, 2);
+  let encrypted: Awaited<ReturnType<typeof encryptCmsBackup>>;
+  try {
+    encrypted = await encryptCmsBackup(stripAuditLogsFromBackup(data));
+  } catch {
+    return Response.json({ error: 'Ekspor terenkripsi tidak tersedia. Periksa konfigurasi ADMIN_SESSION_SECRET.' }, { status: 503 });
+  }
+  const serialized = JSON.stringify(encrypted, null, 2);
   const size = new TextEncoder().encode(serialized).byteLength;
   // Sisakan ruang untuk field confirm yang ditambahkan browser sebelum mengirim import.
   if (size > MAX_BACKUP_BYTES - 1024) {
@@ -148,7 +155,7 @@ export const GET: APIRoute = async ({ request }) => {
     status: 200,
     headers: {
       'Content-Type': 'application/json; charset=utf-8',
-      'Content-Disposition': `attachment; filename="tkj-xii9-cms-${new Date().toISOString().slice(0, 10)}.json"`,
+      'Content-Disposition': `attachment; filename="tkj-xii9-cms-${new Date().toISOString().slice(0, 10)}.enc.json"`,
       'Content-Length': String(size),
       'Cache-Control': 'no-store',
     },
@@ -163,10 +170,21 @@ export const POST: APIRoute = async ({ request }) => {
   const bodyResult = await readRequestBytes(request, MAX_BACKUP_BYTES);
   if (bodyResult.tooLarge || !bodyResult.bytes) return Response.json({ error: 'File backup maksimum 20 MB.' }, { status: 413 });
 
-  let body: unknown;
-  try { body = JSON.parse(new TextDecoder().decode(bodyResult.bytes)); }
+  let parsed: unknown;
+  try { parsed = JSON.parse(new TextDecoder().decode(bodyResult.bytes)); }
   catch { return Response.json({ error: 'File backup bukan JSON valid.' }, { status: 400 }); }
-  if (!isPlainRecord(body)) return Response.json({ error: 'Format backup tidak valid.' }, { status: 400 });
+  if (!isPlainRecord(parsed)) return Response.json({ error: 'Format backup tidak valid.' }, { status: 400 });
+
+  let body: unknown = parsed;
+  if (isEncryptedBackupEnvelope(parsed)) {
+    if (request.headers.get('x-backup-confirmed') !== 'true') {
+      return Response.json({ error: 'Import backup terenkripsi memerlukan konfirmasi eksplisit.' }, { status: 400 });
+    }
+    try { body = await decryptCmsBackup(parsed); }
+    catch { return Response.json({ error: 'Dekripsi backup gagal. Kunci enkripsi tidak cocok atau file rusak.' }, { status: 400 }); }
+    if (isPlainRecord(body)) body.confirm = true;
+  }
+  if (!isPlainRecord(body)) return Response.json({ error: 'Isi backup tidak valid.' }, { status: 400 });
 
   // v1 backup lama tidak memiliki dua collection ini; normalisasi tanpa menghapus data aktif.
   const normalizedBody = normalizeBackupSections(body);

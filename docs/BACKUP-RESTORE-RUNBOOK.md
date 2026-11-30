@@ -15,13 +15,17 @@
 
 - Endpoint export: `GET /api/admin/backup`; restore: `POST /api/admin/backup` dengan sesi admin dan konfirmasi eksplisit.
 - Limit request/hasil: 20 MiB; maximum 100.000 row per collection.
-- Bundle mempertahankan identifier format historis `tkj-xi9-cms-backup`, version `1` untuk kompatibilitas file lama. Nama file unduhan baru menggunakan `tkj-xii9-cms-YYYY-MM-DD.json`.
+- Bundle mempertahankan identifier format historis `tkj-xi9-cms-backup`, version `1` untuk kompatibilitas file lama. Nama file unduhan baru menggunakan `tkj-xii9-cms-YYYY-MM-DD.enc.json`.
 - Dua collection yang hilang pada fungsi export aktif saat audit adalah `announcements` dan `agenda_events`. Migration `20261114150000_cms_backup_announcements_agenda.sql` dan validator TS memasukkannya. **Migration belum diterapkan**, sehingga endpoint aktif belum otomatis memperoleh cakupan baru.
 - Restore menggunakan upsert berdasarkan primary key, bukan replace-table: row yang tidak ada pada file tidak dihapus. File JSON v1 lama yang tidak punya keys announcement/agenda diterima sebagai collection kosong setelah migration baru diterapkan.
 - Seluruh perubahan restore dilakukan lewat satu RPC/transaksi; jika satu upsert gagal, transaksi harus rollback. Restore bukan alat penghapusan data total.
 - Cache HTML publik di-purge setelah restore berhasil.
 - Audit log (`admin_audit_logs`) sengaja tidak disertakan pada export baru: tabel ini append-only dan restore tidak boleh mengubah/mengimpor ulang jejak audit. Bundle lama yang masih memuat field tersebut tetap kompatibel, tetapi field diabaikan.
-- Isi backup tetap dapat berisi data internal/anggota, NIS, draft dan revisi. Endpoint mengirim JSON plaintext (belum ada enkripsi aplikasi); enkripsi file sebelum disimpan atau dipindahkan, gunakan media terenkripsi, jangan commit ke GitHub, jangan kirim ke ruang publik, dan batasi akses.
+- Isi backup tetap dapat berisi data internal/anggota, NIS, draft dan revisi. Export baru dibungkus envelope AES-256-GCM; kunci AES diturunkan melalui HKDF-SHA-256 dari secret server-side `ADMIN_SESSION_SECRET` (minimum 32 byte). Nonce acak 96-bit dibuat setiap export dan authentication tag GCM memverifikasi integritas saat import.
+- Restore tetap menerima bundle JSON v1 plaintext lama untuk kompatibilitas. Import file terenkripsi harus melalui UI admin yang meminta konfirmasi eksplisit; dekripsi dilakukan server-side dan file tidak perlu dibuka/diubah di browser.
+- Simpan salinan `ADMIN_SESSION_SECRET` di secret manager terpisah dan terlindungi. Rotasi secret akan membuat backup terenkripsi lama tidak dapat didekripsi kecuali secret lama dipertahankan untuk pemulihan; lakukan re-export/re-encrypt sebelum menghapus secret lama. Jangan commit secret atau backup.
+- Snapshot internal `backup_private.cms_snapshots` menyimpan payload JSON dalam schema privat dengan RLS tanpa policy publik; ini bukan envelope AES aplikasi. Perlindungannya mengandalkan isolasi database dan enkripsi-at-rest platform. Snapshot otomatis dibersihkan setiap hari: lebih dari 30 hari dihapus, tetapi 10 snapshot terbaru dipertahankan.
+- Riwayat eksekusi pg_cron dipertahankan 7 hari. Jadwal dapat diperiksa melalui Dashboard > Integrations > Cron atau `cron.job`/ `cron.job_run_details`.
 
 ## Logical backup PostgreSQL memakai Supabase CLI v3
 
@@ -65,11 +69,11 @@ Belum ada salinan Storage off-site yang terbukti untuk project ini. Sebelum memb
 - Coba login, buka halaman publik, preview/publish, restore revisi, export/import JSON; pastikan draft/archived/scheduled tetap tidak terlihat publik dan NIS tetap privat.
 - Tutup dengan bukti migration version, query privilege/RLS, row-count agregat, manifest/checksum, log smoke, serta hasil pemeriksaan browser.
 
-## Status pada 14 November 2026
+## Status implementasi pada 1 Desember 2026
 
 - CMS backup source dan migration: **CODED, NOT DB-APPLIED**.
 - Existing remote backup/export: **read-only function definition inspected**; RPC export masih menghasilkan field audit, tetapi endpoint baru membuangnya sebelum mengirim file.
-- CMS JSON export encryption: **NOT IMPLEMENTED**; operator must encrypt the downloaded file before storage or transfer.
+- CMS JSON export encryption: **IMPLEMENTED IN SOURCE** (AES-256-GCM, HKDF from `ADMIN_SESSION_SECRET`); awaiting CI verification.
 - PostgreSQL full dump/off-site copy: **NEEDS_EXTERNAL_BACKUP**.
 - Storage byte copy/manifest/checksum: **NEEDS_EXTERNAL_BACKUP**.
-- Isolated restore drill: **NEEDS_SUPABASE_DISPOSABLE**.
+- Supabase clone smoke: **PASS** for `anon-access-smoke.sql` and `cms-rpc-smoke.sql` (transaction ends with `ROLLBACK`).

@@ -16,10 +16,10 @@ $("export-backup").addEventListener("click", async () => {
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `tkj-xii9-cms-${new Date().toISOString().slice(0, 10)}.json`;
+    link.download = `tkj-xii9-cms-${new Date().toISOString().slice(0, 10)}.enc.json`;
     link.click();
     URL.revokeObjectURL(url);
-    setStatus("backup-status", "Backup JSON berhasil dibuat.", true);
+    setStatus("backup-status", "Backup terenkripsi berhasil dibuat.", true);
   } catch (e) {
     setStatus("backup-status", e.message);
   }
@@ -31,19 +31,32 @@ $("import-backup-file").addEventListener("change", async () => {
   try {
     if (file.size > 20 * 1024 * 1024)
       throw Error("File backup maksimum 20 MB.");
-    const bundle = JSON.parse(await file.text());
+    const raw = await file.text();
+    const bundle = JSON.parse(raw);
     if (
       !confirm(
-        "Impor data CMS termasuk pengumuman dan agenda? Baris yang cocok akan diperbarui; baris yang tidak ada dalam file tetap dipertahankan. Ini bukan restore penuh PostgreSQL atau file Storage. Seluruh impor dibatalkan otomatis bila satu bagian gagal.",
+        "Impor backup CMS? File ekspor baru dienkripsi AES-256-GCM. Backup JSON lama tetap didukung. Baris yang cocok akan diperbarui; baris yang tidak ada dalam file tetap dipertahankan. Ini bukan restore penuh PostgreSQL atau file Storage. Seluruh impor dibatalkan otomatis bila satu bagian gagal.",
       )
     )
       return;
-    bundle.confirm = true;
-    await api("/api/admin/backup", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(bundle),
-    });
+    const encrypted = bundle?.format === "tkj-xii9-cms-backup-encrypted";
+    if (encrypted) {
+      await api("/api/admin/backup", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Backup-Confirmed": "true",
+        },
+        body: raw,
+      });
+    } else {
+      bundle.confirm = true;
+      await api("/api/admin/backup", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(bundle),
+      });
+    }
     setStatus("backup-status", "Data backup berhasil diimpor.", true);
     await loadDashboard();
   } catch (e) {

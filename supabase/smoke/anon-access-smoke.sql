@@ -27,8 +27,8 @@ BEGIN
   END IF;
   IF has_function_privilege('anon', 'public.export_tkj_cms_backup()', 'EXECUTE')
      OR has_function_privilege('authenticated', 'public.export_tkj_cms_backup()', 'EXECUTE')
-     OR has_function_privilege('anon', 'public.restore_tkj_cms_backup(jsonb)', 'EXECUTE')
-     OR has_function_privilege('authenticated', 'public.restore_tkj_cms_backup(jsonb)', 'EXECUTE')
+     OR has_function_privilege('anon', 'public.restore_tkj_cms_backup(jsonb,uuid,text)', 'EXECUTE')
+     OR has_function_privilege('authenticated', 'public.restore_tkj_cms_backup(jsonb,uuid,text)', 'EXECUTE')
      OR has_function_privilege('anon', 'public.consume_tkj_admin_login_attempt(text,integer,integer)', 'EXECUTE')
      OR has_function_privilege('authenticated', 'public.consume_tkj_admin_login_attempt(text,integer,integer)', 'EXECUTE') THEN
     RAISE EXCEPTION 'a privileged CMS RPC is callable by public roles';
