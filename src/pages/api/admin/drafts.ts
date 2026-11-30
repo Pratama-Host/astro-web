@@ -1,7 +1,6 @@
+import { requireAdminApi } from '../../../lib/admin-api';
 import type { APIRoute } from 'astro';
-import { isAdminRequest, unauthorizedResponse } from '../../../lib/admin-auth';
 import { cleanText, isPlainRecord, isValidOptionalMediaRef, logCmsAction, purgePublicSiteCache, readRequestBytes, validMediaRef } from '../../../lib/cms-admin';
-import { getSupabaseAdmin } from '../../../lib/supabase';
 
 export const prerender = false;
 const ALLOWED_SLUGS = new Set(['/', '/anggota', '/galeri', '/struktur', '/keahlian', '/tkj', '/pengembang']);
@@ -15,20 +14,20 @@ async function readJson(request: Request, maxBytes = MAX_DRAFT_BODY_BYTES): Prom
 }
 
 export const GET: APIRoute = async ({ request, url }) => {
-  if (!isAdminRequest(request)) return unauthorizedResponse();
+  const adminAccess = requireAdminApi(request);
+  if (adminAccess.response) return adminAccess.response;
+  const db = adminAccess.db;
   const slug = cleanText(url.searchParams.get('slug'), 100);
   if (!ALLOWED_SLUGS.has(slug)) return Response.json({ error: 'Halaman tidak dikenali.' }, { status: 400 });
-  const db = getSupabaseAdmin();
-  if (!db) return Response.json({ error: 'Supabase belum tersedia.' }, { status: 503 });
   const { data, error } = await db.from('site_page_drafts').select('*').eq('slug', slug).maybeSingle();
   if (error) return Response.json({ error: 'Draft belum tersedia. Periksa tabel draft dan migration CMS pada project yang terhubung.' }, { status: 503 });
   return Response.json({ data: data || null }, { headers: { 'Cache-Control': 'no-store' } });
 };
 
 export const PUT: APIRoute = async ({ request }) => {
-  if (!isAdminRequest(request)) return unauthorizedResponse();
-  const db = getSupabaseAdmin();
-  if (!db) return Response.json({ error: 'Supabase belum tersedia.' }, { status: 503 });
+  const adminAccess = requireAdminApi(request);
+  if (adminAccess.response) return adminAccess.response;
+  const db = adminAccess.db;
   const parsed = await readJson(request);
   if (parsed.tooLarge) return Response.json({ error: 'Ukuran draft maksimum 128 KB.' }, { status: 413 });
   if (parsed.error) return Response.json({ error: parsed.error }, { status: 400 });
@@ -64,9 +63,9 @@ export const PUT: APIRoute = async ({ request }) => {
 };
 
 export const POST: APIRoute = async ({ request }) => {
-  if (!isAdminRequest(request)) return unauthorizedResponse();
-  const db = getSupabaseAdmin();
-  if (!db) return Response.json({ error: 'Supabase belum tersedia.' }, { status: 503 });
+  const adminAccess = requireAdminApi(request);
+  if (adminAccess.response) return adminAccess.response;
+  const db = adminAccess.db;
   const parsed = await readJson(request, 8 * 1024);
   if (parsed.tooLarge) return Response.json({ error: 'Permintaan terlalu besar.' }, { status: 413 });
   if (parsed.error) return Response.json({ error: parsed.error }, { status: 400 });

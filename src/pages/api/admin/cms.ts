@@ -1,6 +1,6 @@
 import { requireAdminApi } from '../../../lib/admin-api';
 import type { APIRoute } from 'astro';
-import { getSupabaseAdmin, getStorageBucket } from '../../../lib/supabase';
+import { getStorageBucket } from '../../../lib/supabase';
 
 export const prerender = false;
 
