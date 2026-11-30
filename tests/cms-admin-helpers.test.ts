@@ -22,7 +22,7 @@ describe('CMS admin utility helpers', () => {
     });
     const result = await readRequestBytes(request, 8);
     expect(result.tooLarge).toBe(false);
-    expect(new TextDecoder().decode(result.bytes)).toBe('data');
+    expect(new TextDecoder().decode(result.bytes ?? undefined)).toBe('data');
   });
 
   it('rejects an oversized content-length before reading the body', async () => {

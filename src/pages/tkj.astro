@@ -7,8 +7,8 @@ import Footer from '../components/Footer.astro';
 import { getPageContext } from '../lib/data';
 import '../styles/tkj.css';
 const { site: G, sections: sectionConfig, content: pageContent } = await getPageContext('/tkj', Astro.request);
-const sectionVisible = (key) => sectionConfig.find((item) => item.section_key === key)?.enabled !== false;
-const sectionOrder = (key, fallback) => sectionConfig.find((item) => item.section_key === key)?.sort_order ?? fallback;
+const sectionVisible = (key: string) => sectionConfig.find((item) => item.section_key === key)?.enabled !== false;
+const sectionOrder = (key: string, fallback: number) => sectionConfig.find((item) => item.section_key === key)?.sort_order ?? fallback;
 
 const cmsTkjHeadline = pageContent.headline || "Apa Itu TKJ?";
 const cmsTkjSubjectsTitle = pageContent.subjectsTitle || "Mata Pelajaran";
@@ -49,7 +49,7 @@ const tkj = G.tkj;
             id="tkj-mapel"
             aria-label="Daftar mata pelajaran TKJ"
           >
-            {tkj.mapel.map(m => (
+            {tkj.mapel.map((m: any) => (
               <div class="mapel-item">
                 <Icon name={m.icon || 'fa-circle'} />
                 <span>{m.nama}</span>
@@ -71,7 +71,7 @@ const tkj = G.tkj;
             id="tkj-kurikulum"
             aria-label="Alur kurikulum TKJ per kelas"
           >
-            {tkj.kurikulum.map(k => (
+            {tkj.kurikulum.map((k: any) => (
               <div class="kur-item">
                 <div class="kur-dot" aria-hidden="true"></div>
                 <div>
@@ -99,7 +99,7 @@ const tkj = G.tkj;
             id="tkj-karir"
             aria-label="Daftar prospek karir lulusan TKJ"
           >
-            {tkj.karir.map(k => (
+            {tkj.karir.map((k: any) => (
               <div class="karir-item">
                 <div class="karir-icon" aria-hidden="true"><Icon name={k.icon || 'fa-briefcase'} /></div>
                 <div class="karir-info">

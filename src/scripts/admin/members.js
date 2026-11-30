@@ -121,7 +121,7 @@ $("member-form").addEventListener("input", () =>
 
 $("member-form").addEventListener("submit", async (e) => {
   e.preventDefault();
-  let social = {};
+  let social;
   try {
     social = JSON.parse($("member-social").value || "{}");
     if (!social || Array.isArray(social) || typeof social !== "object")

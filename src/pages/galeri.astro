@@ -7,9 +7,9 @@ import Footer from '../components/Footer.astro';
 import { getPageContext } from '../lib/data';
 import '../styles/galeri.css';
 const { site: G, sections: sectionConfig, content: pageContent } = await getPageContext('/galeri', Astro.request);
-const sectionEntry = (key) => sectionConfig.find((item) => item.section_key === key);
-const sectionVisible = (key) => sectionEntry(key)?.enabled !== false;
-const sectionOrder = (key, fallback) => sectionEntry(key)?.sort_order ?? fallback;
+const sectionEntry = (key: string) => sectionConfig.find((item) => item.section_key === key);
+const sectionVisible = (key: string) => sectionEntry(key)?.enabled !== false;
+const sectionOrder = (key: string, fallback: number) => sectionEntry(key)?.sort_order ?? fallback;
 
 const cmsGalleryEyebrow = pageContent.eyebrow || "Momen Bersama";
 const cmsGalleryHeadline = pageContent.headline || "Galeri Kelas";
@@ -44,7 +44,7 @@ const carouselData = galeri.slice(0, 5);
           <div class="sec-tag" style="text-align: center;">{cmsFeaturedEyebrow}</div>
           <h2 class="sec-subtitle" style="text-align: center; margin-bottom: 2rem;">{cmsFeaturedTitle}</h2>
           <div class="carousel-3d" id="carousel-3d" aria-label="Foto pilihan kelas">
-            {carouselData.map((item, idx) => (
+            {carouselData.map((item: any, idx: number) => (
               <div id={`carousel-slide-${idx}`} class={`carousel-item ${idx === 0 ? 'active' : ''}`} data-index={idx} role="button" tabindex={idx === 0 ? 0 : -1} aria-label={`Slide ${idx + 1} dari ${carouselData.length}`}>
                 <img
                   src={item.src}
@@ -61,7 +61,7 @@ const carouselData = galeri.slice(0, 5);
               <Icon name="fa-chevron-left" />
             </button>
             <div class="carousel-3d-dots" id="carousel-3d-dots" role="group" aria-label="Pilih foto sorotan">
-              {carouselData.map((_, idx) => (
+              {carouselData.map((_: any, idx: number) => (
                 <button type="button" class={`carousel-dot ${idx === 0 ? 'active' : ''}`} data-index={idx} aria-controls={`carousel-slide-${idx}`} aria-label={`Pergi ke slide ${idx + 1}`} aria-pressed={idx === 0 ? 'true' : 'false'}></button>
               ))}
             </div>
@@ -80,7 +80,7 @@ const carouselData = galeri.slice(0, 5);
         {galeri.length > 0 ? (
         <>
         <div class="grid-galeri" id="grid-galeri" aria-label="Galeri foto kelas TKJ XII-9">
-          {galeri.slice(0, 8).map((item, idx) => (
+          {galeri.slice(0, 8).map((item: any, idx: number) => (
             <div class="item-galeri reveal" style={`--d: ${(idx % 5) * 0.05}s`} tabindex="0" role="button" aria-label={`Perbesar foto ${idx + 1}${item.caption ? `: ${item.caption}` : ""}`}>
               <img src={item.src} alt={item.alt_text || item.caption || "Galeri foto"} loading="lazy" decoding="async" />
               {item.caption && (
@@ -94,7 +94,7 @@ const carouselData = galeri.slice(0, 5);
         {galeri.length > 8 && (
           <>
             <template id="gallery-more-template">
-              {galeri.slice(8).map((item, idx) => (
+              {galeri.slice(8).map((item: any, idx: number) => (
                 <div class="item-galeri reveal" style={`--d: ${(idx % 5) * 0.05}s`} tabindex="0" role="button" aria-label={`Perbesar foto ${idx + 9}${item.caption ? `: ${item.caption}` : ""}`}>
                   <img src={item.src} alt={item.alt_text || item.caption || "Galeri foto"} loading="lazy" decoding="async" />
                   {item.caption && <div class="keterangan-galeri"><span>{item.caption}</span></div>}

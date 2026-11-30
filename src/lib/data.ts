@@ -258,7 +258,9 @@ export async function getNavigation(): Promise<NavigationItem[]> {
   return structuredClone(items);
 }
 
-export async function getSections(pageSlug: string) {
+export type SectionConfig = { section_key: string; sort_order: number; enabled: boolean };
+
+export async function getSections(pageSlug: string): Promise<SectionConfig[]> {
   const client = getSupabasePublic();
   if (!client) return [];
   try {
@@ -309,7 +311,7 @@ export async function getSiteData(): Promise<JsonRecord> {
     const result: JsonRecord = deepMerge(fallback, resolvedSettings);
 
     if (!membersResult.error && membersResult.data) {
-      const members = membersResult.data.filter((row) => row.visible !== false).map((row) => mapMember(row, client));
+      const members = membersResult.data.filter((row: JsonRecord) => row.visible !== false).map((row) => mapMember(row, client));
       result.namaSiswa = members;
       result.strukturOrg = members.filter((member: JsonRecord) => member.jabatan).map((member: JsonRecord) => ({ nama: member.nama, jabatan: member.jabatan, foto: member.foto, desc: member.desc }));
     }

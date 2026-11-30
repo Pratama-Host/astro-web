@@ -12,7 +12,7 @@ const skillEyebrow = pageContent.eyebrow || 'Kompetensi';
 const skillHeadline = pageContent.headline || 'Keahlian Kami';
 const skillIntro = pageContent.intro || 'Bidang kompetensi teknis yang dikuasai dan terus dikembangkan oleh kelas TKJ XII-9.';
 
-const skills = G.skills || [];
+const skills: any[] = G.skills || [];
 
 function getLevelClass(level: number) {
   if (level >= 85) return 'expert';

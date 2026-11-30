@@ -31,7 +31,7 @@ if (previewRequested) {
 }
 const appearance = G.appearance || {};
 const validHex = (value: unknown, fallback: string): string => typeof value === 'string' && /^#[0-9a-fA-F]{6}$/.test(value) ? value : fallback;
-const defaultTheme = (['dark', 'light', 'blue'] as const).includes(appearance.theme) ? appearance.theme : 'dark';
+const defaultTheme: 'dark' | 'light' | 'blue' = (['dark', 'light', 'blue'] as const).includes(appearance.theme) ? appearance.theme : 'dark';
 const themeDefaults: Record<'dark' | 'light' | 'blue', { accent_color: string; background_color: string }> = {
   dark: { accent_color: '#dc2626', background_color: '#0a0505' },
   light: { accent_color: '#0f766e', background_color: '#f8fafc' },
@@ -78,7 +78,7 @@ const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@type': 'Educ
     <!-- Anti-FOUC: restore saved theme instantly before paint -->
     <script is:inline>
       (function() {
-        let t = null; try { t = localStorage.getItem('tkj-theme'); } catch (e) {}
+        let t = null; try { t = localStorage.getItem('tkj-theme'); } catch {}
         const valid = ['light', 'dark', 'blue'];
         if (t && valid.includes(t)) {
           document.documentElement.setAttribute('data-theme', t);

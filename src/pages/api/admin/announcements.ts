@@ -40,7 +40,9 @@ export const POST: APIRoute = async ({ request, url }) => {
   if (!result.ok) return Response.json({ error: result.error }, { status: 400 });
   const row = { ...result.value, updated_at: new Date().toISOString() };
   const table = KINDS[kind];
-  const query = id ? db.from(table).update(row).eq('id', id).select('id').maybeSingle() : db.from(table).insert(row).select('id').maybeSingle();
+  // `row` menyatukan hasil dua validator berbeda; cast sempit agar tipe Supabase menerima payload valid.
+  const values = row as never;
+  const query = id ? db.from(table).update(values).eq('id', id).select('id').maybeSingle() : db.from(table).insert(values).select('id').maybeSingle();
   const { data, error } = await query;
   if (error) return Response.json({ error: 'Item gagal disimpan.' }, { status: 500 });
   if (!data) return Response.json({ error: 'Item tidak ditemukan.' }, { status: 404 });
