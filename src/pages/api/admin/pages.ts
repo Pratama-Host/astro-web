@@ -1,6 +1,7 @@
-import { requireAdminApi } from '../../../lib/admin-api';
 import type { APIRoute } from 'astro';
+import { isAdminRequest, unauthorizedResponse } from '../../../lib/admin-auth';
 import { cleanText, isPlainRecord, isValidOptionalMediaRef, purgePublicSiteCache, readRequestBytes, validMediaRef } from '../../../lib/cms-admin';
+import { getSupabaseAdmin } from '../../../lib/supabase';
 import { DEVELOPER_DEFAULTS } from '../../../data/developer-defaults';
 import { DEVELOPER_LEGACY_STORIES, DEVELOPER_LEGACY_TIMELINE } from '../../../data/developer-legacy-stories';
 
@@ -8,9 +9,9 @@ export const prerender = false;
 const ALLOWED_SLUGS = new Set(['/', '/anggota', '/galeri', '/struktur', '/keahlian', '/tkj', '/pengembang']);
 
 export const GET: APIRoute = async ({ request }) => {
-  const adminAccess = requireAdminApi(request);
-  if (adminAccess.response) return adminAccess.response;
-  const db = adminAccess.db;
+  if (!isAdminRequest(request)) return unauthorizedResponse();
+  const db = getSupabaseAdmin();
+  if (!db) return Response.json({ error: 'Supabase belum tersedia.' }, { status: 503 });
   const { data, error } = await db.from('site_pages').select('*').order('slug').limit(100);
   if (error) return Response.json({ error: 'Metadata halaman gagal dibaca. Periksa tabel dan migration CMS pada project yang terhubung.' }, { status: 500 });
   const pages = [...(data || [])];
@@ -41,9 +42,9 @@ export const GET: APIRoute = async ({ request }) => {
 };
 
 export const PUT: APIRoute = async ({ request }) => {
-  const adminAccess = requireAdminApi(request);
-  if (adminAccess.response) return adminAccess.response;
-  const db = adminAccess.db;
+  if (!isAdminRequest(request)) return unauthorizedResponse();
+  const db = getSupabaseAdmin();
+  if (!db) return Response.json({ error: 'Supabase belum tersedia.' }, { status: 503 });
 
   const bodyBytes = await readRequestBytes(request, 128 * 1024);
   if (bodyBytes.tooLarge || !bodyBytes.bytes) return Response.json({ error: 'Permintaan metadata maksimum 128 KB.' }, { status: 413 });

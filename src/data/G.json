@@ -4,7 +4,7 @@
   "namaSekolah": "SMK Muhammadiyah Belitang",
   "tahunAjaran": "2026 / 2027",
   "motto": "Solid, Kreatif, dan Berdedikasi Tanpa Batas",
-  "deskripsi": "Komunitas belajar Teknik Komputer dan Jaringan yang mengembangkan kompetensi teknologi, kolaborasi, kreativitas, dan tanggung jawab digital.",
+  "deskripsi": "Kelas Teknik Komputer dan Jaringan yang penuh semangat belajar, inovasi tanpa henti, dan solidaritas yang tak tergoyahkan dalam menguasai dunia teknologi digital.",
   "sloganHero": "Komunitas pejuang digital yang siap menguasai jaringan, keamanan siber, dan teknologi masa depan dengan semangat, solidaritas, dan kompetensi nyata.",
   "ogImage": "https://picsum.photos/seed/tkj-xi9-og/1200/630",
   "sosmed": {
@@ -12,14 +12,66 @@
     "youtube": "https://youtube.com/@tkjxi9smkn1",
     "tiktok": "https://www.tiktok.com/@tkjxi9smkn1"
   },
-  "prestasi": [],
-  "visi": "Menjadi komunitas belajar Teknik Komputer dan Jaringan yang kompeten, kolaboratif, berintegritas, dan adaptif terhadap perkembangan teknologi.",
+  "stats": [
+    {
+      "icon": "fa-users",
+      "angka": 20,
+      "suffix": "",
+      "label": "Anggota"
+    },
+    {
+      "icon": "fa-trophy",
+      "angka": 15,
+      "suffix": "",
+      "label": "Prestasi"
+    },
+    {
+      "icon": "fa-calendar",
+      "angka": 2,
+      "suffix": "",
+      "label": "Tahun Bersama"
+    },
+    {
+      "icon": "fa-star",
+      "angka": 100,
+      "suffix": "%",
+      "label": "Semangat Belajar"
+    }
+  ],
+  "prestasi": [
+    {
+      "judul": "Juara 1 Mencintai Namun Tak Berani Mengungkapkan",
+      "tahun": "2024",
+      "tingkat": "Internasional"
+    },
+    {
+      "judul": "Juara 2 Menunggu Balasan Chat yang Ternyata Cuma Typo",
+      "tahun": "2024",
+      "tingkat": "Provinsi"
+    },
+    {
+      "judul": "Finalis Bertahan di Friendzone demi Lihat Dia Senyum",
+      "tahun": "2024",
+      "tingkat": "Nasional"
+    },
+    {
+      "judul": "Juara 1 Spesialis Memendam Rasa Pas Liat Dia Sama yang Lain",
+      "tahun": "2024",
+      "tingkat": "Sekolah"
+    },
+    {
+      "judul": "Sertifikasi Sabar Menghadapi Sikap Dingin Si Pipi Lucu",
+      "tahun": "2023",
+      "tingkat": "Nasional"
+    }
+  ],
+  "visi": "Menjadi kelas unggulan yang melahirkan generasi teknisi yang handal benerin koneksi internet, tapi tetap sabar menghadapi koneksi perasaan yang sering 'Request Time Out' dari si dia.",
   "misi": [
-    "Mengembangkan kompetensi komputer, jaringan, administrasi sistem, keamanan informasi, dan pemrograman melalui pembelajaran teori serta praktik.",
-    "Membangun karakter disiplin, tanggung jawab, kejujuran, kerja sama, dan etika dalam penggunaan teknologi digital.",
-    "Mendorong kreativitas dan pemecahan masalah melalui proyek, eksperimen, dan karya teknologi yang bermanfaat.",
-    "Memperkuat budaya saling membantu, menghargai perbedaan, dan menjaga lingkungan belajar yang aman serta inklusif.",
-    "Mempersiapkan peserta didik menghadapi praktik kerja lapangan, sertifikasi kompetensi, pendidikan lanjutan, dunia kerja, dan kewirausahaan."
+    "Meningkatkan kompetensi dalam meng-unblock WhatsApp doi dan menjaga keamanan siber hati agar tidak mudah kena hack janji manis",
+    "Membangun karakter siswa yang jujur mengakui kalau dia cuma anggep teman, dan disiplin menghapus history chat yang bikin gagal move on",
+    "Mendorong budaya inovasi mencari alasan buat chat duluan dan problem solving saat chat cuma dibalas 'O' atau 'Woke'",
+    "Memperkuat solidaritas sesama pejuang friendzone dan semangat gotong royong meminjamkan bahu saat teman kena ghosting",
+    "Mempersiapkan diri secara optimal untuk masa depan yang cerah sebagai Senior Programmer, biar nanti si dia menyesal telah berpaling"
   ],
   "waliKelas": {
     "nama": "Bu Dina Sa'diyah",

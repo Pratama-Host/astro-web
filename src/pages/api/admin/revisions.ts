@@ -1,13 +1,14 @@
-import { requireAdminApi } from '../../../lib/admin-api';
 import type { APIRoute } from 'astro';
+import { isAdminRequest, unauthorizedResponse } from '../../../lib/admin-auth';
 import { cleanText, purgePublicSiteCache, readRequestBytes } from '../../../lib/cms-admin';
+import { getSupabaseAdmin } from '../../../lib/supabase';
 
 export const prerender = false;
 
 export const GET: APIRoute = async ({ request, url }) => {
-  const adminAccess = requireAdminApi(request);
-  if (adminAccess.response) return adminAccess.response;
-  const db = adminAccess.db;
+  if (!isAdminRequest(request)) return unauthorizedResponse();
+  const db = getSupabaseAdmin();
+  if (!db) return Response.json({ error: 'Supabase belum tersedia.' }, { status: 503 });
   const slug = cleanText(url.searchParams.get('slug') || 'site-settings', 100);
   const { data, error } = await db.from('content_revisions').select('id,page_slug,version,seo,created_at').eq('page_slug', slug).order('version', { ascending: false }).limit(30);
   if (error) return Response.json({ error: 'Riwayat versi belum tersedia. Periksa tabel revisi dan migration CMS pada project yang terhubung.' }, { status: 500 });
@@ -15,9 +16,9 @@ export const GET: APIRoute = async ({ request, url }) => {
 };
 
 export const POST: APIRoute = async ({ request }) => {
-  const adminAccess = requireAdminApi(request);
-  if (adminAccess.response) return adminAccess.response;
-  const db = adminAccess.db;
+  if (!isAdminRequest(request)) return unauthorizedResponse();
+  const db = getSupabaseAdmin();
+  if (!db) return Response.json({ error: 'Supabase belum tersedia.' }, { status: 503 });
 
   const bodyBytes = await readRequestBytes(request, 8 * 1024);
   if (bodyBytes.tooLarge || !bodyBytes.bytes) return Response.json({ error: 'Permintaan terlalu besar.' }, { status: 413 });

@@ -1,8 +1,13 @@
-import { requireAdminApi } from '../../../lib/admin-api';
 import type { APIRoute } from 'astro';
+import { isAdminRequest, unauthorizedResponse } from '../../../lib/admin-auth';
+import { getSupabaseAdmin } from '../../../lib/supabase';
 import { isValidSocialLinks, logCmsAction, readJsonRequest, isPlainRecord, isValidOptionalMediaRef } from '../../../lib/cms-admin';
 
 export const prerender = false;
+
+function unavailable() {
+  return Response.json({ error: 'Supabase belum dikonfigurasi. Isi SUPABASE_URL dan SUPABASE_SERVICE_KEY.' }, { status: 503 });
+}
 
 function cleanMember(body: Record<string, unknown>, partial = false) {
   const member: Record<string, unknown> = { updated_at: new Date().toISOString() };
@@ -38,18 +43,18 @@ function cleanMember(body: Record<string, unknown>, partial = false) {
 }
 
 export const GET: APIRoute = async ({ request }) => {
-  const adminAccess = requireAdminApi(request, "Supabase belum dikonfigurasi. Isi SUPABASE_URL dan SUPABASE_SERVICE_KEY.");
-  if (adminAccess.response) return adminAccess.response;
-  const supabase = adminAccess.db;
+  if (!isAdminRequest(request)) return unauthorizedResponse();
+  const supabase = getSupabaseAdmin();
+  if (!supabase) return unavailable();
   const { data, error } = await supabase.from('anggota').select('*').order('urutan', { ascending: true }).order('nama', { ascending: true }).limit(500);
   if (error) return Response.json({ error: 'Data anggota gagal dimuat.' }, { status: 500 });
   return Response.json({ data }, { headers: { 'Cache-Control': 'no-store' } });
 };
 
 export const POST: APIRoute = async ({ request }) => {
-  const adminAccess = requireAdminApi(request, "Supabase belum dikonfigurasi. Isi SUPABASE_URL dan SUPABASE_SERVICE_KEY.");
-  if (adminAccess.response) return adminAccess.response;
-  const supabase = adminAccess.db;
+  if (!isAdminRequest(request)) return unauthorizedResponse();
+  const supabase = getSupabaseAdmin();
+  if (!supabase) return unavailable();
   const parsedBody = await readJsonRequest(request, 131072);
   if (parsedBody.error === 'too_large') return Response.json({ error: 'Ukuran JSON melebihi batas yang diizinkan.' }, { status: 413 });
   if (parsedBody.error || !isPlainRecord(parsedBody.data)) return Response.json({ error: 'JSON tidak valid.' }, { status: 400 });
@@ -71,9 +76,9 @@ export const POST: APIRoute = async ({ request }) => {
 };
 
 export const PUT: APIRoute = async ({ request }) => {
-  const adminAccess = requireAdminApi(request, "Supabase belum dikonfigurasi. Isi SUPABASE_URL dan SUPABASE_SERVICE_KEY.");
-  if (adminAccess.response) return adminAccess.response;
-  const supabase = adminAccess.db;
+  if (!isAdminRequest(request)) return unauthorizedResponse();
+  const supabase = getSupabaseAdmin();
+  if (!supabase) return unavailable();
   const parsedBody = await readJsonRequest(request, 128 * 1024);
   if (parsedBody.error === 'too_large') return Response.json({ error: 'Ukuran JSON melebihi batas yang diizinkan.' }, { status: 413 });
   if (parsedBody.error || !isPlainRecord(parsedBody.data)) return Response.json({ error: 'JSON tidak valid.' }, { status: 400 });
@@ -100,9 +105,9 @@ export const PUT: APIRoute = async ({ request }) => {
 };
 
 export const DELETE: APIRoute = async ({ request }) => {
-  const adminAccess = requireAdminApi(request, "Supabase belum dikonfigurasi. Isi SUPABASE_URL dan SUPABASE_SERVICE_KEY.");
-  if (adminAccess.response) return adminAccess.response;
-  const supabase = adminAccess.db;
+  if (!isAdminRequest(request)) return unauthorizedResponse();
+  const supabase = getSupabaseAdmin();
+  if (!supabase) return unavailable();
   const parsedBody = await readJsonRequest(request, 8192);
   if (parsedBody.error === 'too_large') return Response.json({ error: 'Ukuran JSON melebihi batas yang diizinkan.' }, { status: 413 });
   if (parsedBody.error || !isPlainRecord(parsedBody.data)) return Response.json({ error: 'JSON tidak valid.' }, { status: 400 });
