@@ -1,6 +1,7 @@
 import { requireAdminApi } from '../../../lib/admin-api';
 import type { APIRoute } from 'astro';
 import { cleanText, purgePublicSiteCache, readRequestBytes } from '../../../lib/cms-admin';
+import { paginationMeta, parsePagination } from '../../../lib/pagination';
 
 export const prerender = false;
 
@@ -9,9 +10,14 @@ export const GET: APIRoute = async ({ request, url }) => {
   if (adminAccess.response) return adminAccess.response;
   const db = adminAccess.db;
   const slug = cleanText(url.searchParams.get('slug') || 'site-settings', 100);
-  const { data, error } = await db.from('content_revisions').select('id,page_slug,version,seo,created_at').eq('page_slug', slug).order('version', { ascending: false }).limit(30);
+  const pagination = parsePagination(url, { defaultPageSize: 20, maxPageSize: 50 });
+  const { data, error, count } = await db.from('content_revisions')
+    .select('id,page_slug,version,seo,created_at', { count: 'exact' })
+    .eq('page_slug', slug)
+    .order('version', { ascending: false })
+    .range(pagination.offset, pagination.offset + pagination.pageSize - 1);
   if (error) return Response.json({ error: 'Riwayat versi belum tersedia. Periksa tabel revisi dan migration CMS pada project yang terhubung.' }, { status: 500 });
-  return Response.json({ data: data || [] }, { headers: { 'Cache-Control': 'no-store' } });
+  return Response.json({ data: data || [], ...paginationMeta(count, pagination) }, { headers: { 'Cache-Control': 'no-store' } });
 };
 
 export const POST: APIRoute = async ({ request }) => {
