@@ -1,5 +1,5 @@
+import { requireAdminApi } from '../../../lib/admin-api';
 import type { APIRoute } from 'astro';
-import { isAdminRequest, unauthorizedResponse } from '../../../lib/admin-auth';
 import {
   isPlainRecord,
   isValidOptionalMediaRef,
@@ -10,7 +10,6 @@ import {
   validPublicUrl,
   purgePublicSiteCache,
 } from '../../../lib/cms-admin';
-import { getSupabaseAdmin } from '../../../lib/supabase';
 import { normalizeBackupSections, stripAuditLogsFromBackup, validateAgendaBackupRows, validateAnnouncementBackupRows } from '../../../lib/backup-validation';
 
 export const prerender = false;
@@ -127,9 +126,9 @@ function validateBackupPayload(body: Record<string, unknown>): string | null {
 }
 
 export const GET: APIRoute = async ({ request }) => {
-  if (!isAdminRequest(request)) return unauthorizedResponse();
-  const db = getSupabaseAdmin();
-  if (!db) return Response.json({ error: 'Supabase belum tersedia.' }, { status: 503 });
+  const adminAccess = requireAdminApi(request);
+  if (adminAccess.response) return adminAccess.response;
+  const db = adminAccess.db;
 
   const { data, error } = await db.rpc('export_tkj_cms_backup');
   if (error || !isPlainRecord(data)) {
@@ -157,9 +156,9 @@ export const GET: APIRoute = async ({ request }) => {
 };
 
 export const POST: APIRoute = async ({ request }) => {
-  if (!isAdminRequest(request)) return unauthorizedResponse();
-  const db = getSupabaseAdmin();
-  if (!db) return Response.json({ error: 'Supabase belum tersedia.' }, { status: 503 });
+  const adminAccess = requireAdminApi(request);
+  if (adminAccess.response) return adminAccess.response;
+  const db = adminAccess.db;
 
   const bodyResult = await readRequestBytes(request, MAX_BACKUP_BYTES);
   if (bodyResult.tooLarge || !bodyResult.bytes) return Response.json({ error: 'File backup maksimum 20 MB.' }, { status: 413 });

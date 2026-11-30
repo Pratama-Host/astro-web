@@ -1,5 +1,5 @@
+import { requireAdminApi } from '../../../lib/admin-api';
 import type { APIRoute } from 'astro';
-import { isAdminRequest, unauthorizedResponse } from '../../../lib/admin-auth';
 import { getSupabaseAdmin, getStorageBucket } from '../../../lib/supabase';
 
 export const prerender = false;
@@ -9,9 +9,9 @@ const MAX_MEDIA_ROWS = 100_000;
 const MAX_STORAGE_SCAN = 10_000;
 
 export const GET: APIRoute = async ({ request }) => {
-  if (!isAdminRequest(request)) return unauthorizedResponse();
-  const db = getSupabaseAdmin();
-  if (!db) return Response.json({ error: 'Supabase belum tersedia.' }, { status: 503 });
+  const adminAccess = requireAdminApi(request);
+  if (adminAccess.response) return adminAccess.response;
+  const db = adminAccess.db;
 
   const [members, gallery, teachers, skills, pages, mediaCount, navigation, sections, logs] = await Promise.all([
     db.from('anggota').select('nis', { count: 'exact', head: true }),
