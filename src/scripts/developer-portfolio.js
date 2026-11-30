@@ -1,4 +1,5 @@
 import { safePortfolioUrl } from "./developer-portfolio-utils.js";
+import { copyPortfolioText } from "./developer-portfolio-clipboard.js";
 
 (() => {
   "use strict";
@@ -248,52 +249,6 @@ import { safePortfolioUrl } from "./developer-portfolio-utils.js";
     }
   };
 
-  const copyText = async (text, button) => {
-    if (!text) return;
-    let copied = false;
-    try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(text);
-        copied = true;
-      }
-    } catch {
-      /* Use the legacy fallback below. */
-    }
-    if (!copied) {
-      try {
-        const field = document.createElement("textarea");
-        field.value = text;
-        field.setAttribute("readonly", "");
-        field.style.position = "fixed";
-        field.style.opacity = "0";
-        document.body.append(field);
-        field.select();
-        copied = document.execCommand("copy");
-        field.remove();
-      } catch {
-        copied = false;
-      }
-    }
-    if (!copied) {
-      showToast("GAGAL MENYALIN");
-      return;
-    }
-    showToast("TERSALIN");
-    if (button) {
-      const originalLabel =
-        button.getAttribute("aria-label") || "Salin informasi";
-      button.classList.add("copied");
-      button.setAttribute("aria-label", "Berhasil disalin");
-      window.setTimeout(() => {
-        if (button.isConnected) {
-          button.classList.remove("copied");
-          button.setAttribute("aria-label", originalLabel);
-        }
-      }, 1500);
-    }
-    showSound();
-  };
-
   const quoteCarousel = $("[data-carousel]");
   const quoteSlides = quoteCarousel
     ? $$("[data-quote-slide]", quoteCarousel)
@@ -523,11 +478,13 @@ import { safePortfolioUrl } from "./developer-portfolio-utils.js";
 
     if (target.hasAttribute("data-copy")) {
       const text = target.getAttribute("data-copy") || "";
-      copyText(
+      copyPortfolioText(
         text,
         target.classList.contains("ctc-action")
           ? target
           : $(".ctc-action", target),
+        showToast,
+        showSound,
       );
       return;
     }
