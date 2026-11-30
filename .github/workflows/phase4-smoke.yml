@@ -1,0 +1,30 @@
+name: Phase 4 — Live Smoke Monitor
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 */6 * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phase4-live-smoke
+  cancel-in-progress: true
+
+jobs:
+  smoke:
+    name: Read-only public route checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Check production-clone public routes
+        run: node scripts/smoke-live.mjs
+        env:
+          SITE_ORIGIN: https://astro-web.mabarpropesonal234.workers.dev
