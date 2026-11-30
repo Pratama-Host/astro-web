@@ -1770,3 +1770,47 @@ td { overflow-wrap: anywhere; }
     flex: 0 0 auto;
   }
 }
+
+
+/* CMS pagination, inline validation and responsive action groups. */
+.pagination-controls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.pagination-controls .btn {
+  min-height: 44px;
+}
+
+.pagination-controls [aria-live] {
+  min-width: 115px;
+  text-align: center;
+}
+
+.field :where(input, textarea, select)[aria-invalid="true"] {
+  border-color: #f87171;
+  box-shadow: 0 0 0 3px #f8717122;
+}
+
+.field :where(input, textarea, select)[aria-invalid="false"] {
+  border-color: #343847;
+}
+
+@media (max-width: 560px) {
+  .pagination-controls {
+    justify-content: space-between;
+  }
+
+  .pagination-controls .btn {
+    flex: 1 1 120px;
+  }
+
+  .pagination-controls [aria-live] {
+    order: -1;
+    flex: 1 1 100%;
+  }
+}
