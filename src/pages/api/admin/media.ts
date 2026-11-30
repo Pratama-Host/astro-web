@@ -121,10 +121,12 @@ export const GET: APIRoute = async ({ request, url }) => {
   results.sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || '')));
   const pagination = parsePagination(url, { defaultPageSize: 48, maxPageSize: 100 });
   const meta = paginationMeta(results.length, pagination);
+  const totalBytes = results.reduce((sum, item) => sum + Number(item.size_bytes || 0), 0);
   const pageData = results.slice(pagination.offset, pagination.offset + pagination.pageSize);
   return Response.json({
     data: pageData,
     ...meta,
+    totalBytes,
     warnings: [...new Set(warnings)],
     truncated: indexedResult.truncated || storageTruncated,
   }, { headers: { 'Cache-Control': 'no-store' } });
