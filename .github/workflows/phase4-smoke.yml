@@ -1,6 +1,11 @@
 name: Phase 4 — Live Smoke Monitor
 
 on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/smoke-live.mjs'
+      - '.github/workflows/phase4-smoke.yml'
   workflow_dispatch:
   schedule:
     - cron: '0 */6 * * *'
