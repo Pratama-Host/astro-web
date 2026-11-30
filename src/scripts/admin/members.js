@@ -17,7 +17,11 @@ function resetMemberForm() {
   $("member-dirty").classList.add("hidden");
 }
 
-$("reset-member").addEventListener("click", resetMemberForm);
+$("reset-member").addEventListener("click", () => {
+  const dirty = !$("member-dirty").classList.contains("hidden");
+  if (dirty && !confirm("Buang perubahan anggota yang belum disimpan?")) return;
+  resetMemberForm();
+});
 
 export async function loadMembers(page = memberPagination.page) {
   const requestId = ++memberPagination.requestId;
@@ -129,6 +133,9 @@ $("refresh-members").addEventListener("click", () =>
 );
 
 function editMember(m) {
+  const dirty = !$("member-dirty").classList.contains("hidden");
+  if (dirty && !confirm("Buang perubahan anggota yang belum disimpan dan buka anggota ini?")) return;
+  $("member-dirty").classList.add("hidden");
   $("original_nis").value = m.nis || "";
   $("member-photo-file").value = "";
   $("member-nama").value = m.nama || "";
