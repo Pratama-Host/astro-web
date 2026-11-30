@@ -3,9 +3,11 @@ import { $, api, formatBytes, safeText, setStatus, state } from "./core.js";
 import { loadDashboard } from "./shell.js";
 import { appendImageThumbnail, uploadSingle } from "./assets.js";
 
-const mediaPagination = { page: 1, pageSize: 48, total: 0, totalPages: 1, hasPrevious: false, hasMore: false, totalBytes: 0, warnings: [] };
+const mediaPagination = { page: 1, pageSize: 48, total: 0, totalPages: 1, hasPrevious: false, hasMore: false, totalBytes: 0, warnings: [], requestId: 0 };
+let mediaSearchTimer = null;
 
 export async function loadMedia(page = mediaPagination.page) {
+  const requestId = ++mediaPagination.requestId;
   const params = new URLSearchParams({
     page: String(page),
     pageSize: String(mediaPagination.pageSize),
@@ -13,6 +15,7 @@ export async function loadMedia(page = mediaPagination.page) {
   if ($("media-filter").value) params.set("category", $("media-filter").value);
   if ($("media-search").value.trim()) params.set("q", $("media-search").value.trim());
   const payload = await api(`/api/admin/media?${params}`);
+  if (requestId !== mediaPagination.requestId) return;
   state.media = payload.data || [];
   Object.assign(mediaPagination, {
     page: payload.page || page,
@@ -34,9 +37,7 @@ function renderMedia() {
   $("media-prev").disabled = !mediaPagination.hasPrevious;
   $("media-next").disabled = !mediaPagination.hasMore;
   $("media-page-label").textContent = `Halaman ${mediaPagination.page} dari ${mediaPagination.totalPages}`;
-  if (mediaPagination.warnings.length) {
-    setStatus("media-upload-status", mediaPagination.warnings.join(" "));
-  }
+  setStatus("media-upload-status", mediaPagination.warnings.join(" "));
   if (!state.media.length) {
     root.append(safeText("div", "Belum ada file yang cocok.", "empty"));
     return;
@@ -178,9 +179,12 @@ async function deleteMedia(item) {
   }
 }
 
-$("media-search").addEventListener("input", () =>
-  loadMedia(1).catch((e) => setStatus("media-upload-status", e.message)),
-);
+$("media-search").addEventListener("input", () => {
+  window.clearTimeout(mediaSearchTimer);
+  mediaSearchTimer = window.setTimeout(() => {
+    loadMedia(1).catch((e) => setStatus("media-upload-status", e.message));
+  }, 250);
+});
 
 $("media-filter").addEventListener("change", () =>
   loadMedia(1).catch((e) => setStatus("media-upload-status", e.message)),
