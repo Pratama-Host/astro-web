@@ -31,12 +31,14 @@ async function checkRoute(path) {
   }
 
   const contentType = response.headers.get('content-type') || '';
+  const hsts = response.headers.get('strict-transport-security') || '';
   const body = await response.text();
   const passed = response.status === 200
     && contentType.toLowerCase().includes('text/html')
-    && body.length > 100;
+    && body.length > 100
+    && /(?:^|;)\\s*max-age=31536000(?:;|$)/i.test(hsts);
 
-  console.log(`${passed ? 'PASS' : 'FAIL'} ${path} status=${response.status} content-type=${contentType} bytes=${body.length}`);
+  console.log(`${passed ? 'PASS' : 'FAIL'} ${path} status=${response.status} content-type=${contentType} bytes=${body.length} hsts=${hsts || 'MISSING'}`);
 
   for (const name of advisoryHeaders) {
     if (!response.headers.has(name)) {
