@@ -57,8 +57,8 @@ import Layout from '../layouts/Layout.astro';
 
   /* Full-page layout */
   :global(body) {
-    height: 100vh;
-    overflow: hidden;
+    min-height: 100vh;
+    overflow-x: hidden;
   }
 
   /* Retro Overlay Effects */
@@ -106,6 +106,7 @@ import Layout from '../layouts/Layout.astro';
 
   /* 404 Content Container */
   .nf-container {
+    min-height: calc(100vh - var(--top-h));
     flex: 1;
     display: flex;
     flex-direction: column;
@@ -271,6 +272,9 @@ import Layout from '../layouts/Layout.astro';
   /* Countdown */
 
   @media (max-width: 640px) {
+    .nf-container {
+      padding: 24px 16px;
+    }
     .nf-code {
       font-size: 5rem;
     }
@@ -278,62 +282,22 @@ import Layout from '../layouts/Layout.astro';
       max-width: 90vw;
     }
   }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nf-grid,
+    .nf-code,
+    .nf-code span,
+    .nf-code::before,
+    .nf-code::after {
+      animation: none;
+      clip-path: none;
+      transform: none;
+      text-shadow: none;
+    }
+  }
 </style>
 
 <script is:inline>
-  // Tampilkan path URL saat ini di terminal
   const pathEl = document.getElementById("current-path");
   if (pathEl) pathEl.textContent = window.location.pathname;
-
-  // Terminal typing animation
-  function typeText(el, text, speed) {
-    if (!el) return;
-    el.textContent = "";
-    let i = 0;
-    const t = setInterval(
-      function () {
-        el.textContent += text.charAt(i++);
-        if (i >= text.length) {
-          clearInterval(t);
-          el.classList.remove("typing");
-        }
-      },
-      (speed || 30) + Math.floor(Math.random() * 20),
-    );
-  }
-
-  async function runTerminal() {
-    const terminal = document.getElementById("terminal");
-    if (!terminal) return;
-
-    const lines = [
-      {
-        text: "64 bytes from 127.0.0.1: icmp_seq=1 ttl=64 time=0.041 ms",
-        cls: "",
-      },
-      {
-        text: "64 bytes from 127.0.0.1: icmp_seq=2 ttl=64 time=0.038 ms",
-        cls: "",
-      },
-      {
-        text: "RECOVERY_READY: pilih tujuan dari opsi di bawah",
-        cls: "terminal-success",
-      },
-    ];
-
-    for (const line of lines) {
-      await new Promise(function (r) {
-        setTimeout(r, 1200);
-      });
-      const span = document.createElement("span");
-      span.className = "terminal-line " + line.cls;
-      terminal.appendChild(span);
-      typeText(span, line.text, 20);
-      terminal.scrollTop = terminal.scrollHeight;
-    }
-  }
-
-  window.addEventListener("load", function () {
-    runTerminal();
-  });
 </script>
