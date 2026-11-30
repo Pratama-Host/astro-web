@@ -16,7 +16,7 @@
 - Endpoint export: `GET /api/admin/backup`; restore: `POST /api/admin/backup` dengan sesi admin dan konfirmasi eksplisit.
 - Limit request/hasil: 20 MiB; maximum 100.000 row per collection.
 - Bundle mempertahankan identifier format historis `tkj-xi9-cms-backup`, version `1` untuk kompatibilitas file lama. Nama file unduhan baru menggunakan `tkj-xii9-cms-YYYY-MM-DD.enc.json`.
-- Dua collection yang hilang pada fungsi export aktif saat audit adalah `announcements` dan `agenda_events`. Migration `20261114150000_cms_backup_announcements_agenda.sql` dan validator TS memasukkannya. **Migration belum diterapkan**, sehingga endpoint aktif belum otomatis memperoleh cakupan baru.
+- Audit awal menemukan dua collection belum masuk ekspor. Pemeriksaan read-only pada clone tanggal 1 Desember 2026 kini memastikan RPC `export_tkj_cms_backup()` aktif mengembalikan array `announcements` dan `agenda_events`. Namun fungsi restore remote telah berevolusi melalui migration sesudah source lokal; histori remote 42 versi vs 15 file lokal. Migration `20261114150000_cms_backup_announcements_agenda.sql` adalah versi source lama, bukan salinan lengkap fungsi remote saat ini. Jangan menjalankan migration lokal atau `db push` sebelum rekonsiliasi penuh.
 - Restore menggunakan upsert berdasarkan primary key, bukan replace-table: row yang tidak ada pada file tidak dihapus. File JSON v1 lama yang tidak punya keys announcement/agenda diterima sebagai collection kosong setelah migration baru diterapkan.
 - Seluruh perubahan restore dilakukan lewat satu RPC/transaksi; jika satu upsert gagal, transaksi harus rollback. Restore bukan alat penghapusan data total.
 - Cache HTML publik di-purge setelah restore berhasil.
@@ -69,11 +69,13 @@ Belum ada salinan Storage off-site yang terbukti untuk project ini. Sebelum memb
 - Coba login, buka halaman publik, preview/publish, restore revisi, export/import JSON; pastikan draft/archived/scheduled tetap tidak terlihat publik dan NIS tetap privat.
 - Tutup dengan bukti migration version, query privilege/RLS, row-count agregat, manifest/checksum, log smoke, serta hasil pemeriksaan browser.
 
-## Status implementasi pada 1 Desember 2026
+## Status implementasi — snapshot diperbarui 1 Desember 2026
 
-- CMS backup source dan migration: **CODED, NOT DB-APPLIED**.
-- Existing remote backup/export: **read-only function definition inspected**; RPC export masih menghasilkan field audit, tetapi endpoint baru membuangnya sebelum mengirim file.
-- CMS JSON export encryption: **IMPLEMENTED IN SOURCE** (AES-256-GCM, HKDF from `ADMIN_SESSION_SECRET`); awaiting CI verification.
+- Source backup CMS menggunakan AES-256-GCM dan HKDF dari `ADMIN_SESSION_SECRET`; validasi collection mencakup `announcements` dan `agenda_events`.
+- Inspeksi read-only pada Supabase clone `qwffhznzcjorhapzzklr` membuktikan RPC export aktif sudah mengeluarkan kedua collection tersebut sebagai array. RPC mengeluarkan `admin_audit_logs` juga, tetapi API membuang field audit sebelum membuat file unduhan.
+- Restore remote saat ini memiliki fungsi inti `restore_tkj_cms_backup(jsonb,text,text,uuid,text)` dan wrapper kompatibilitas `restore_tkj_cms_backup(jsonb,uuid,text)`; wrapper mendukung jalur merge lama yang dipakai API source. Fungsi inti mencakup mode merge/replace, state fingerprint, dan snapshot sebelum restore. Akses execute pada overload yang diperiksa hanya diberikan ke `service_role`.
+- Histori Supabase clone: **42 migration versions**; repo saat ini: **15 migration files**. Migration remote yang menghasilkan implementasi backup/restore terbaru tidak tersedia lengkap sebagai file source lokal. **Jangan jalankan `db push`, migration repair, reset, atau apply migration lama** sampai seluruh histori dan definisi objek direkonsiliasi.
+- Restore round-trip melalui `cms-rpc-smoke.sql` tidak dijalankan pada clone yang dipakai bersama; file smoke itu tetap dibatasi untuk target disposable dan wajib berakhir `ROLLBACK`.
 - PostgreSQL full dump/off-site copy: **NEEDS_EXTERNAL_BACKUP**.
 - Storage byte copy/manifest/checksum: **NEEDS_EXTERNAL_BACKUP**.
-- Supabase clone smoke: **PASS** for `anon-access-smoke.sql` and `cms-rpc-smoke.sql` (transaction ends with `ROLLBACK`).
+- Restore drill penuh ke project terpisah: **NEEDS_DISPOSABLE / NEEDS_EXTERNAL_BACKUP**.
