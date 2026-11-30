@@ -73,6 +73,15 @@ async function fillSeoForm() {
   );
 }
 
+async function selectSeoPage(slug) {
+  if (draftDirty && !confirm("Ada perubahan yang belum disimpan. Buang perubahan lokal dan ganti halaman?")) {
+    $("seo-page").value = loadedSlug || "/";
+    return;
+  }
+  $("seo-page").value = slug;
+  await fillSeoForm();
+}
+
 function renderSeoList() {
   const root = $("seo-list");
   root.replaceChildren();
@@ -91,8 +100,7 @@ function renderSeoList() {
       `Edit SEO ${pageNames[p.slug] || p.slug}`,
     );
     button.addEventListener("click", () => {
-      $("seo-page").value = p.slug;
-      fillSeoForm();
+      selectSeoPage(p.slug).catch((e) => setStatus("seo-status", e.message));
     });
     row.append(button);
     root.append(row);
