@@ -59,13 +59,3 @@ export function validateAgendaBackupRows(rows: BackupRecord[]): string | null {
   }
   return null;
 }
-
-/**
- * Audit events are append-only operational records, not restorable CMS content.
- * Older bundles may still contain this field; restore RPCs deliberately ignore it.
- */
-export function stripAuditLogsFromBackup<T extends BackupRecord>(body: T): BackupRecord {
-  const sanitized: BackupRecord = { ...body };
-  delete sanitized.admin_audit_logs;
-  return sanitized;
-}

@@ -1,6 +1,7 @@
-import { requireAdminApi } from '../../../lib/admin-api';
 import type { APIRoute } from 'astro';
+import { isAdminRequest, unauthorizedResponse } from '../../../lib/admin-auth';
 import { cleanText, isHexColor, isPlainRecord, isValidSiteSettingsUrls, purgePublicSiteCache, readRequestBytes, validInternalHref } from '../../../lib/cms-admin';
+import { getSupabaseAdmin } from '../../../lib/supabase';
 import { getSettings } from '../../../lib/data';
 
 export const prerender = false;
@@ -13,9 +14,9 @@ const ALLOWED = new Set([
 
 
 export const GET: APIRoute = async ({ request }) => {
-  const adminAccess = requireAdminApi(request);
-  if (adminAccess.response) return adminAccess.response;
-  const db = adminAccess.db;
+  if (!isAdminRequest(request)) return unauthorizedResponse();
+  const db = getSupabaseAdmin();
+  if (!db) return Response.json({ error: 'Supabase belum tersedia.' }, { status: 503 });
   const { data, error } = await db.from('site_settings').select('updated_at').eq('key', 'site').maybeSingle();
   if (error) return Response.json({ error: 'Konten situs gagal dibaca.' }, { status: 500 });
   // Admin menerima data efektif yang sama dengan halaman publik, termasuk fallback G.json.
@@ -23,9 +24,9 @@ export const GET: APIRoute = async ({ request }) => {
 };
 
 export const PUT: APIRoute = async ({ request }) => {
-  const adminAccess = requireAdminApi(request);
-  if (adminAccess.response) return adminAccess.response;
-  const db = adminAccess.db;
+  if (!isAdminRequest(request)) return unauthorizedResponse();
+  const db = getSupabaseAdmin();
+  if (!db) return Response.json({ error: 'Supabase belum tersedia.' }, { status: 503 });
   const bodyBytes = await readRequestBytes(request, 128 * 1024);
   if (bodyBytes.tooLarge || !bodyBytes.bytes) return Response.json({ error: 'Permintaan konten maksimum 128 KB.' }, { status: 413 });
   let body: unknown;

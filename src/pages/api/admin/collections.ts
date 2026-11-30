@@ -1,28 +1,29 @@
-import { requireAdminApi } from '../../../lib/admin-api';
 import type { APIRoute } from 'astro';
+import { isAdminRequest, unauthorizedResponse } from '../../../lib/admin-auth';
 import { cleanText, purgePublicSiteCache, readJsonRequest, isPlainRecord } from '../../../lib/cms-admin';
+import { getSupabaseAdmin } from '../../../lib/supabase';
 
 export const prerender = false;
 type Kind = 'guru' | 'skills';
 const tableFor = (kind: Kind) => kind === 'guru' ? 'guru' : 'skills';
 
 export const GET: APIRoute = async ({ request, url }) => {
-  const adminAccess = requireAdminApi(request, "Supabase belum tersedia.");
-  if (adminAccess.response) return adminAccess.response;
-  const db = adminAccess.db;
+  if (!isAdminRequest(request)) return unauthorizedResponse();
   const kind = url.searchParams.get('type') as Kind;
   if (!['guru', 'skills'].includes(kind)) return Response.json({ error: 'Jenis koleksi tidak dikenal.' }, { status: 400 });
+  const db = getSupabaseAdmin();
+  if (!db) return Response.json({ error: 'Supabase belum tersedia.' }, { status: 503 });
   const { data, error } = await db.from(tableFor(kind)).select('*').order('urutan').limit(100);
   if (error) return Response.json({ error: 'Koleksi gagal dibaca.' }, { status: 500 });
   return Response.json({ data: data || [], snapshot: data || [] }, { headers: { 'Cache-Control': 'no-store' } });
 };
 
 export const PUT: APIRoute = async ({ request, url }) => {
-  const adminAccess = requireAdminApi(request, "Supabase belum tersedia.");
-  if (adminAccess.response) return adminAccess.response;
-  const db = adminAccess.db;
+  if (!isAdminRequest(request)) return unauthorizedResponse();
   const kind = url.searchParams.get('type') as Kind;
   if (!['guru', 'skills'].includes(kind)) return Response.json({ error: 'Jenis koleksi tidak dikenal.' }, { status: 400 });
+  const db = getSupabaseAdmin();
+  if (!db) return Response.json({ error: 'Supabase belum tersedia.' }, { status: 503 });
   const parsedBody = await readJsonRequest(request, 262144);
   if (parsedBody.error === 'too_large') return Response.json({ error: 'Ukuran JSON melebihi batas yang diizinkan.' }, { status: 413 });
   if (parsedBody.error || !isPlainRecord(parsedBody.data)) return Response.json({ error: 'JSON tidak valid.' }, { status: 400 });

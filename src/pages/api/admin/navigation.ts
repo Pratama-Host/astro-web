@@ -1,22 +1,23 @@
-import { requireAdminApi } from '../../../lib/admin-api';
 import type { APIRoute } from 'astro';
+import { isAdminRequest, unauthorizedResponse } from '../../../lib/admin-auth';
 import { cleanText, purgePublicSiteCache, validInternalHref, readJsonRequest, isPlainRecord } from '../../../lib/cms-admin';
+import { getSupabaseAdmin } from '../../../lib/supabase';
 
 export const prerender = false;
 
 export const GET: APIRoute = async ({ request }) => {
-  const adminAccess = requireAdminApi(request);
-  if (adminAccess.response) return adminAccess.response;
-  const db = adminAccess.db;
+  if (!isAdminRequest(request)) return unauthorizedResponse();
+  const db = getSupabaseAdmin();
+  if (!db) return Response.json({ error: 'Supabase belum tersedia.' }, { status: 503 });
   const { data, error } = await db.from('site_navigation').select('*').order('sort_order').limit(100);
   if (error) return Response.json({ error: 'Navigasi gagal dibaca. Periksa tabel navigasi dan migration CMS pada project yang terhubung.' }, { status: 500 });
   return Response.json({ data: data || [], snapshot: data || [] }, { headers: { 'Cache-Control': 'no-store' } });
 };
 
 export const PUT: APIRoute = async ({ request }) => {
-  const adminAccess = requireAdminApi(request);
-  if (adminAccess.response) return adminAccess.response;
-  const db = adminAccess.db;
+  if (!isAdminRequest(request)) return unauthorizedResponse();
+  const db = getSupabaseAdmin();
+  if (!db) return Response.json({ error: 'Supabase belum tersedia.' }, { status: 503 });
   const parsedBody = await readJsonRequest(request, 32768);
   if (parsedBody.error === 'too_large') return Response.json({ error: 'Ukuran JSON melebihi batas yang diizinkan.' }, { status: 413 });
   if (parsedBody.error || !isPlainRecord(parsedBody.data)) return Response.json({ error: 'JSON tidak valid.' }, { status: 400 });

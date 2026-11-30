@@ -1,5 +1,5 @@
-import { requireAdminApi } from '../../../lib/admin-api';
 import type { APIRoute } from 'astro';
+import { isAdminRequest, unauthorizedResponse } from '../../../lib/admin-auth';
 import {
   isPlainRecord,
   isValidOptionalMediaRef,
@@ -10,7 +10,8 @@ import {
   validPublicUrl,
   purgePublicSiteCache,
 } from '../../../lib/cms-admin';
-import { normalizeBackupSections, stripAuditLogsFromBackup, validateAgendaBackupRows, validateAnnouncementBackupRows } from '../../../lib/backup-validation';
+import { getSupabaseAdmin } from '../../../lib/supabase';
+import { normalizeBackupSections, validateAgendaBackupRows, validateAnnouncementBackupRows } from '../../../lib/backup-validation';
 
 export const prerender = false;
 
@@ -19,7 +20,7 @@ const MAX_ROWS_PER_TABLE = 100_000;
 const TABLES = [
   'anggota', 'galeri', 'guru', 'skills', 'announcements', 'agenda_events',
   'site_pages', 'site_page_drafts', 'site_navigation', 'site_sections',
-  'media_assets', 'content_revisions',
+  'media_assets', 'content_revisions', 'admin_audit_logs',
 ] as const;
 function isSafeObjectPath(value: unknown): value is string {
   if (typeof value !== 'string' || !value || value.length > 500) return false;
@@ -51,7 +52,8 @@ function validateBackupPayload(body: Record<string, unknown>): string | null {
 
   for (const table of TABLES) {
     const rows = body[table];
-    const rowLimit = MAX_ROWS_PER_TABLE;
+    // Restore writes one new audit entry, so preserve room below the shared 100k ceiling.
+    const rowLimit = table === 'admin_audit_logs' ? MAX_ROWS_PER_TABLE - 1 : MAX_ROWS_PER_TABLE;
     if (!Array.isArray(rows) || rows.length > rowLimit || rows.some((row) => !isPlainRecord(row))) {
       return `Data ${table} tidak valid atau melebihi ${rowLimit.toLocaleString('id-ID')} baris.`;
     }
@@ -126,18 +128,16 @@ function validateBackupPayload(body: Record<string, unknown>): string | null {
 }
 
 export const GET: APIRoute = async ({ request }) => {
-  const adminAccess = requireAdminApi(request);
-  if (adminAccess.response) return adminAccess.response;
-  const db = adminAccess.db;
+  if (!isAdminRequest(request)) return unauthorizedResponse();
+  const db = getSupabaseAdmin();
+  if (!db) return Response.json({ error: 'Supabase belum tersedia.' }, { status: 503 });
 
   const { data, error } = await db.rpc('export_tkj_cms_backup');
   if (error || !isPlainRecord(data)) {
     return Response.json({ error: 'Ekspor backup gagal. Periksa fungsi backup pada project Supabase yang terhubung.' }, { status: 503 });
   }
 
-  // Audit history is append-only and must not be exported as restorable CMS content.
-  // Keep backward compatibility: restore accepts legacy bundles but ignores this field.
-  const serialized = JSON.stringify(stripAuditLogsFromBackup(data), null, 2);
+  const serialized = JSON.stringify(data, null, 2);
   const size = new TextEncoder().encode(serialized).byteLength;
   // Sisakan ruang untuk field confirm yang ditambahkan browser sebelum mengirim import.
   if (size > MAX_BACKUP_BYTES - 1024) {
@@ -156,9 +156,9 @@ export const GET: APIRoute = async ({ request }) => {
 };
 
 export const POST: APIRoute = async ({ request }) => {
-  const adminAccess = requireAdminApi(request);
-  if (adminAccess.response) return adminAccess.response;
-  const db = adminAccess.db;
+  if (!isAdminRequest(request)) return unauthorizedResponse();
+  const db = getSupabaseAdmin();
+  if (!db) return Response.json({ error: 'Supabase belum tersedia.' }, { status: 503 });
 
   const bodyResult = await readRequestBytes(request, MAX_BACKUP_BYTES);
   if (bodyResult.tooLarge || !bodyResult.bytes) return Response.json({ error: 'File backup maksimum 20 MB.' }, { status: 413 });

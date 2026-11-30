@@ -1,5 +1,4 @@
 import { defineMiddleware } from 'astro:middleware';
-import { withAdminResponseEnvelope } from './lib/admin-api';
 
 const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
@@ -17,12 +16,7 @@ const CONTENT_SECURITY_POLICY = [
 ].join('; ');
 
 export const onRequest = defineMiddleware(async (context, next) => {
-  const routeResponse = await next();
-  const url = new URL(context.request.url);
-  const pathname = url.pathname.replace(/\/+$/, '') || '/';
-  const response = pathname.startsWith('/api/admin/')
-    ? await withAdminResponseEnvelope(routeResponse)
-    : routeResponse;
+  const response = await next();
   const headers = new Headers(response.headers);
 
   // _headers covers static assets; this middleware covers Astro SSR and API responses.
@@ -32,6 +26,8 @@ export const onRequest = defineMiddleware(async (context, next) => {
   headers.set('X-Frame-Options', 'SAMEORIGIN');
   if (!headers.has('Content-Security-Policy')) headers.set('Content-Security-Policy', CONTENT_SECURITY_POLICY);
 
+  const url = new URL(context.request.url);
+  const pathname = url.pathname.replace(/\/+$/, '') || '/';
   const isAdminRoute = pathname === '/pengembang/admin' || pathname.startsWith('/api/admin/');
   const isDraftPreview = url.searchParams.get('previewDraft') === '1';
   if (isAdminRoute || isDraftPreview) {
