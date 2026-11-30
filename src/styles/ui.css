@@ -1198,18 +1198,3 @@ html[data-theme="blue"] { color-scheme: dark; }
   }
 }
 
-/* Respect reduced motion on every page, not only selected components. */
-@media (prefers-reduced-motion: reduce) {
-  html:focus-within {
-    scroll-behavior: auto;
-  }
-
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    scroll-behavior: auto !important;
-    transition-duration: 0.01ms !important;
-  }
-}

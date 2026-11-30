@@ -1,3 +1,6 @@
+import { safePortfolioUrl } from "./developer-portfolio-utils.js";
+import { copyPortfolioText } from "./developer-portfolio-clipboard.js";
+
 (() => {
   "use strict";
 
@@ -30,18 +33,6 @@
     ["#9BE7FF", "#FFB4A2", "#5B3A9E"],
     ["#B7E4C7", "#FFD6A5", "#7B2CBF"],
   ];
-
-  const safeUrl = (value) => {
-    if (typeof value !== "string" || value.length > 2048) return null;
-    try {
-      const url = new URL(value, window.location.href);
-      return ["https:", "http:", "mailto:", "tel:"].includes(url.protocol)
-        ? url.href
-        : null;
-    } catch {
-      return null;
-    }
-  };
 
   const showToast = (message) => {
     const toast = $("#toast");
@@ -256,52 +247,6 @@
     } catch {
       clock.textContent = new Date().toLocaleTimeString();
     }
-  };
-
-  const copyText = async (text, button) => {
-    if (!text) return;
-    let copied = false;
-    try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(text);
-        copied = true;
-      }
-    } catch {
-      /* Use the legacy fallback below. */
-    }
-    if (!copied) {
-      try {
-        const field = document.createElement("textarea");
-        field.value = text;
-        field.setAttribute("readonly", "");
-        field.style.position = "fixed";
-        field.style.opacity = "0";
-        document.body.append(field);
-        field.select();
-        copied = document.execCommand("copy");
-        field.remove();
-      } catch {
-        copied = false;
-      }
-    }
-    if (!copied) {
-      showToast("GAGAL MENYALIN");
-      return;
-    }
-    showToast("TERSALIN");
-    if (button) {
-      const originalLabel =
-        button.getAttribute("aria-label") || "Salin informasi";
-      button.classList.add("copied");
-      button.setAttribute("aria-label", "Berhasil disalin");
-      window.setTimeout(() => {
-        if (button.isConnected) {
-          button.classList.remove("copied");
-          button.setAttribute("aria-label", originalLabel);
-        }
-      }, 1500);
-    }
-    showSound();
   };
 
   const quoteCarousel = $("[data-carousel]");
@@ -533,17 +478,19 @@
 
     if (target.hasAttribute("data-copy")) {
       const text = target.getAttribute("data-copy") || "";
-      copyText(
+      copyPortfolioText(
         text,
         target.classList.contains("ctc-action")
           ? target
           : $(".ctc-action", target),
+        showToast,
+        showSound,
       );
       return;
     }
 
     if (target.hasAttribute("data-link")) {
-      const destination = safeUrl(target.getAttribute("data-link") || "");
+      const destination = safePortfolioUrl(target.getAttribute("data-link") || "", window.location.href);
       if (!destination) return;
       const anchor = document.createElement("a");
       anchor.href = destination;
@@ -807,7 +754,7 @@
   });
 
   $$("[data-link]").forEach((element) => {
-    const url = safeUrl(element.getAttribute("data-link") || "");
+    const url = safePortfolioUrl(element.getAttribute("data-link") || "", window.location.href);
     if (!url) {
       element.setAttribute("aria-disabled", "true");
       element.classList.add("is-disabled");
