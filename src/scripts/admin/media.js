@@ -3,13 +3,26 @@ import { $, api, formatBytes, safeText, setStatus, state } from "./core.js";
 import { loadDashboard } from "./shell.js";
 import { appendImageThumbnail, uploadSingle } from "./assets.js";
 
-export async function loadMedia() {
-  const params = new URLSearchParams();
+const mediaPagination = { page: 1, pageSize: 48, total: 0, totalPages: 1, hasPrevious: false, hasMore: false, totalBytes: 0, warnings: [] };
+
+export async function loadMedia(page = mediaPagination.page) {
+  const params = new URLSearchParams({
+    page: String(page),
+    pageSize: String(mediaPagination.pageSize),
+  });
   if ($("media-filter").value) params.set("category", $("media-filter").value);
-  if ($("media-search").value.trim())
-    params.set("q", $("media-search").value.trim());
+  if ($("media-search").value.trim()) params.set("q", $("media-search").value.trim());
   const payload = await api(`/api/admin/media?${params}`);
   state.media = payload.data || [];
+  Object.assign(mediaPagination, {
+    page: payload.page || page,
+    total: payload.total || 0,
+    totalPages: payload.totalPages || 1,
+    hasPrevious: payload.hasPrevious === true,
+    hasMore: payload.hasMore === true,
+    totalBytes: payload.totalBytes || 0,
+    warnings: Array.isArray(payload.warnings) ? payload.warnings : [],
+  });
   renderMedia();
 }
 
@@ -17,7 +30,13 @@ function renderMedia() {
   const root = $("media-grid");
   root.replaceChildren();
   $("media-count").textContent =
-    `${state.media.length} file · ${formatBytes(state.media.reduce((s, x) => s + Number(x.size_bytes || 0), 0))}`;
+    `${mediaPagination.total} file · ${formatBytes(mediaPagination.totalBytes)} total`;
+  $("media-prev").disabled = !mediaPagination.hasPrevious;
+  $("media-next").disabled = !mediaPagination.hasMore;
+  $("media-page-label").textContent = `Halaman ${mediaPagination.page} dari ${mediaPagination.totalPages}`;
+  if (mediaPagination.warnings.length) {
+    setStatus("media-upload-status", mediaPagination.warnings.join(" "));
+  }
   if (!state.media.length) {
     root.append(safeText("div", "Belum ada file yang cocok.", "empty"));
     return;
@@ -160,15 +179,23 @@ async function deleteMedia(item) {
 }
 
 $("media-search").addEventListener("input", () =>
-  loadMedia().catch((e) => setStatus("media-upload-status", e.message)),
+  loadMedia(1).catch((e) => setStatus("media-upload-status", e.message)),
 );
 
 $("media-filter").addEventListener("change", () =>
-  loadMedia().catch((e) => setStatus("media-upload-status", e.message)),
+  loadMedia(1).catch((e) => setStatus("media-upload-status", e.message)),
 );
 
 $("refresh-media").addEventListener("click", () =>
-  loadMedia().catch((e) => setStatus("media-upload-status", e.message)),
+  loadMedia(mediaPagination.page).catch((e) => setStatus("media-upload-status", e.message)),
+);
+
+$("media-prev").addEventListener("click", () =>
+  loadMedia(Math.max(1, mediaPagination.page - 1)).catch((e) => setStatus("media-upload-status", e.message)),
+);
+
+$("media-next").addEventListener("click", () =>
+  loadMedia(mediaPagination.page + 1).catch((e) => setStatus("media-upload-status", e.message)),
 );
 
 $("media-upload-form").addEventListener("submit", async (e) => {
