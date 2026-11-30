@@ -47,7 +47,8 @@ Workflow live smoke dijalankan pada PR, manual, terjadwal setiap enam jam, dan p
 
 ## 4. Status verifikasi
 
-**CI dan live smoke pada commit Phase 5:** menunggu workflow PR.  
+**CI #95 — PASS** (run ID `46495315874`): `npm ci`, `npm audit --audit-level=high`, Astro check 0 error/0 warning/3 hints, ESLint, Vitest 22 file / 119 tests, dan Astro build. Satu advisory npm moderate tetap ada.  
+**Live smoke #4 — PASS** (run ID `46495315741`): keenam rute mengembalikan HTTP 200, HTML non-trivial, dan `Strict-Transport-Security: max-age=31536000`.  
 **Supabase:** read-only verification complete; no database mutation.  
 **Browser/device/manual accessibility:** tidak termasuk karena membutuhkan perangkat/browser dan pemeriksaan manusia.  
 **Full PostgreSQL dump, off-site Storage backup, dan restore drill:** belum dilakukan.
