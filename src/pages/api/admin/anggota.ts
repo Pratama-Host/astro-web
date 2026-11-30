@@ -1,6 +1,7 @@
 import { requireAdminApi } from '../../../lib/admin-api';
 import type { APIRoute } from 'astro';
-import { isValidSocialLinks, logCmsAction, readJsonRequest, isPlainRecord, isValidOptionalMediaRef } from '../../../lib/cms-admin';
+import { isValidSocialLinks, logCmsAction, readJsonRequest, isPlainRecord, isValidOptionalMediaRef, cleanText } from '../../../lib/cms-admin';
+import { paginationMeta, parsePagination } from '../../../lib/pagination';
 
 export const prerender = false;
 
@@ -37,13 +38,35 @@ function cleanMember(body: Record<string, unknown>, partial = false) {
   return member;
 }
 
-export const GET: APIRoute = async ({ request }) => {
+export const GET: APIRoute = async ({ request, url }) => {
   const adminAccess = requireAdminApi(request, "Supabase belum dikonfigurasi. Isi SUPABASE_URL dan SUPABASE_SERVICE_KEY.");
   if (adminAccess.response) return adminAccess.response;
   const supabase = adminAccess.db;
-  const { data, error } = await supabase.from('anggota').select('*').order('urutan', { ascending: true }).order('nama', { ascending: true }).limit(500);
+  const pagination = parsePagination(url, { defaultPageSize: 25, maxPageSize: 100 });
+  const search = cleanText(url.searchParams.get('q'), 80).replace(/[%,()]/g, ' ').trim();
+  let query = supabase.from('anggota')
+    .select('*', { count: 'exact' })
+    .order('urutan', { ascending: true })
+    .order('nama', { ascending: true })
+    .order('nis', { ascending: true });
+  if (search) {
+    const pattern = `%${search}%`;
+    query = query.or([
+      `nama.ilike.${pattern}`,
+      `nis.ilike.${pattern}`,
+      `kelas.ilike.${pattern}`,
+      `jabatan.ilike.${pattern}`,
+    ].join(','));
+  }
+  const { data, error, count } = await query.range(
+    pagination.offset,
+    pagination.offset + pagination.pageSize - 1,
+  );
   if (error) return Response.json({ error: 'Data anggota gagal dimuat.' }, { status: 500 });
-  return Response.json({ data }, { headers: { 'Cache-Control': 'no-store' } });
+  return Response.json({
+    data: data || [],
+    ...paginationMeta(count, pagination),
+  }, { headers: { 'Cache-Control': 'no-store' } });
 };
 
 export const POST: APIRoute = async ({ request }) => {
