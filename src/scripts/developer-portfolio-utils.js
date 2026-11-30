@@ -6,7 +6,8 @@ export function safePortfolioUrl(value: unknown, baseUrl: string): string | null
   if (typeof value !== "string" || value.length > 2048) return null;
   try {
     const url = new URL(value, baseUrl);
-    return ["https:", "http:", "mailto:", "tel:"].includes(url.protocol)
+    return ["https:", "http:", "mailto:", "tel:"].includes(url.protocol) &&
+      !url.username && !url.password
       ? url.href
       : null;
   } catch {
