@@ -98,6 +98,7 @@ $("content-form").addEventListener("submit", async (e) => {
     setStatus("content-status", err.message);
     return;
   }
+  if (!confirm("Simpan perubahan konten ini? Pengaturan yang diubah akan langsung memengaruhi halaman publik.")) return;
   $("save-content").disabled = true;
   try {
     await api("/api/admin/content", {

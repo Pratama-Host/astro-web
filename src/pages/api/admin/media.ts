@@ -5,6 +5,7 @@ import { randomUUID } from 'node:crypto';
 import { cleanText, containsAnyReference, logCmsAction, readRequestBytes, readJsonRequest, isPlainRecord } from '../../../lib/cms-admin';
 import { inspectMediaFile, isVerifiedWebpThumbnail } from '../../../lib/media-validation';
 import { getStorageBucket } from '../../../lib/supabase';
+import { paginationMeta, parsePagination } from '../../../lib/pagination';
 
 export const prerender = false;
 
@@ -118,7 +119,17 @@ export const GET: APIRoute = async ({ request, url }) => {
   if (category) results = results.filter((item) => item.category === category || (category === 'assets-global' && String(item.category).startsWith('global-')));
   if (search) results = results.filter((item) => `${item.filename} ${item.title || ''} ${item.alt_text || ''}`.toLowerCase().includes(search));
   results.sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || '')));
-  return Response.json({ data: results, warnings: [...new Set(warnings)], truncated: indexedResult.truncated || storageTruncated }, { headers: { 'Cache-Control': 'no-store' } });
+  const pagination = parsePagination(url, { defaultPageSize: 48, maxPageSize: 100 });
+  const meta = paginationMeta(results.length, pagination);
+  const totalBytes = results.reduce((sum, item) => sum + Number(item.size_bytes || 0), 0);
+  const pageData = results.slice(pagination.offset, pagination.offset + pagination.pageSize);
+  return Response.json({
+    data: pageData,
+    ...meta,
+    totalBytes,
+    warnings: [...new Set(warnings)],
+    truncated: indexedResult.truncated || storageTruncated,
+  }, { headers: { 'Cache-Control': 'no-store' } });
 };
 
 export const POST: APIRoute = async ({ request }) => {

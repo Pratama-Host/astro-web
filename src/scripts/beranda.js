@@ -20,85 +20,45 @@ function mulaiHalamanIndeks() {
   const intro = document.getElementById("intro");
   const main = document.getElementById("main-content");
 
-  if (!intro) {
-    tampilkanKontenIndeks();
+  if (main) main.style.visibility = "visible";
+  tampilkanKontenIndeks();
+
+  if (!intro) return;
+
+  let alreadyShown = false;
+  try {
+    alreadyShown = sessionStorage.getItem("tkj-intro-notice-seen") === "1";
+  } catch {
+    // Storage may be disabled; the notice remains dismissible.
+  }
+
+  if (alreadyShown) {
+    intro.remove();
     return;
   }
 
-  if (sessionStorage.getItem("tkj-intro-done")) {
-    intro.style.display = "none";
-    if (main) main.style.visibility = "visible";
-    tampilkanKontenIndeks();
-    return;
-  }
-
-  jalankanIntroTerminal(intro, main);
+  jalankanIntroTerminal(intro);
 }
 
-function jalankanIntroTerminal(intro, main) {
-  const bar = document.getElementById("intro-bar");
-  const pct = document.getElementById("intro-pct");
-  const sub = document.getElementById("intro-sub");
+function jalankanIntroTerminal(intro) {
   const skip = document.getElementById("intro-skip");
-  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  const phrases = [
-    "Initializing TKJ XI-9...",
-    "Loading modules...",
-    "Connecting network...",
-    "Rendering interface...",
-    "ACCESS GRANTED",
-  ];
-
-  let progress = 0;
-  let phaseIdx = 0;
-  if (main) main.style.visibility = "visible";
-
-  const TOTAL_DURATION = reduceMotion ? 0 : 3500;
-  const INTERVAL = 50;
-  const startTime = Date.now();
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   let timer = null;
 
   const closeIntro = () => {
-    if (timer) clearInterval(timer);
+    if (timer !== null) window.clearTimeout(timer);
     intro.classList.add("out");
-    sessionStorage.setItem("tkj-intro-done", "1");
-    setTimeout(() => {
-      intro.style.display = "none";
-      document.body.style.overflow = "";
-      tampilkanKontenIndeks();
-    }, reduceMotion ? 0 : 800);
+    intro.setAttribute("aria-hidden", "true");
+    try {
+      sessionStorage.setItem("tkj-intro-notice-seen", "1");
+    } catch {
+      // Dismissal is still effective for this page view.
+    }
+    window.setTimeout(() => intro.remove(), reducedMotion ? 0 : 220);
   };
 
-  skip?.addEventListener("click", closeIntro);
-
-  if (reduceMotion) {
-    closeIntro();
-    return;
-  }
-
-  timer = setInterval(() => {
-    const elapsed = Date.now() - startTime;
-    let tp = (elapsed / TOTAL_DURATION) * 100;
-    progress = Math.min(100, Math.max(progress, tp));
-
-    if (bar) {
-      bar.style.width = progress + "%";
-      bar.setAttribute("aria-valuenow", Math.floor(progress));
-    }
-    if (pct) pct.textContent = Math.floor(progress) + "%";
-
-    const nextPhase = Math.min(Math.floor((progress / 100) * phrases.length), phrases.length - 1);
-    if (nextPhase !== phaseIdx) {
-      phaseIdx = nextPhase;
-      if (sub) sub.textContent = phrases[phaseIdx];
-    }
-
-    if (progress >= 100) {
-      clearInterval(timer);
-      setTimeout(closeIntro, 500);
-    }
-  }, INTERVAL);
+  skip?.addEventListener("click", closeIntro, { once: true });
+  timer = window.setTimeout(closeIntro, reducedMotion ? 700 : 4200);
 }
 
 function tampilkanKontenIndeks() {

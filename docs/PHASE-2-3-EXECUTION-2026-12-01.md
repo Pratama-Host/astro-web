@@ -1,0 +1,70 @@
+# Laporan eksekusi Fase 2 dan 3 — 1 Desember 2026
+
+## Status saat penyusunan
+
+**IMPLEMENTASI SOURCE: SELESAI UNTUK CAKUPAN YANG TERCANTUM DI BAWAH**  
+**CI: MENUNGGU HASIL RUN TERBARU**  
+**DATABASE: TIDAK MEMERLUKAN PERUBAHAN SKEMA UNTUK PEKERJAAN INI**  
+**DEPLOYMENT: BELUM DILAKUKAN PADA SAAT LAPORAN INI DITULIS**
+
+Seluruh perubahan berada pada branch `work/phase-2-3-ux-cms`, diturunkan dari `main` setelah merge Fase 1. Tidak ada perubahan ke production utama. Tidak ada DDL, mutation data Supabase, perubahan bucket Storage, atau update konten CMS live dalam Fase 2/3.
+
+## Fase 2 — UX, responsive, dan aksesibilitas
+
+| Item | Status | Bukti |
+|---|---|---|
+| Intro non-blocking | SELESAI DI SOURCE | Intro menjadi notice kecil yang dapat ditutup; tidak menutupi konten; dismissal disimpan per sesi |
+| Reduced motion | SELESAI DI SOURCE | Guard global `prefers-reduced-motion` ditambahkan ke shared UI; 404 dan notice memiliki aturan lokal |
+| 404 scroll dan motion | SELESAI DI SOURCE | Tidak ada `body overflow:hidden`; animasi terminal berkala dihapus; scroll normal |
+| Design tokens | SELESAI SEBAGIAN | Tambahan spacing, elevation, focus, motion token; token warna dan tipografi lama tetap |
+| Tema mati | SELESAI DI SOURCE | CSS tema `red` dihapus karena runtime hanya mendukung dark/light/blue |
+| Header tablet | SELESAI DI SOURCE | Breakpoint 641–980px merapikan nav, icon dan identitas tahun |
+| Target sentuh | SELESAI SEBAGIAN | Kontrol header 44px; pengecualian 40px dipertahankan pada ≤360px |
+| CSS ratchet | SELESAI TERUKUR | `animasi.css` 33→31; `dasar.css` 19→17; `admin.css` 7→6 `!important` |
+| Redesign semua halaman | PARSIAL | Shared finishing layer sebelumnya dipertahankan; belum ada redesign visual mendalam per halaman |
+| Pemecahan developer portfolio monolith | BELUM | Memerlukan visual regression per modul, tidak dipotong otomatis |
+| Audit visual/WCAG seluruh viewport | BELUM DIVERIFIKASI | CI tidak menjalankan browser visual/keyboard audit pada viewport 320–1440px |
+
+## Fase 3 — CMS dan operasional
+
+| Item | Status | Bukti |
+|---|---|---|
+| Draft halaman privat | SUDAH ADA, DIPERKUAT | GET/PUT draft; konten publik tidak berubah saat draft disimpan |
+| Preview draft | SUDAH ADA | Preview hanya saat sesi admin valid; no-store/noindex |
+| Publish transaksional | SUDAH ADA | RPC `publish_tkj_cms_draft`; snapshot revision dan publish satu transaksi |
+| Proteksi perubahan lokal | SELESAI DI SOURCE | Editor SEO/draft menampilkan dirty state, warning saat ganti halaman/reload, JSON validation inline |
+| Gate preview/publish | SELESAI DI SOURCE | Preview/publish dinonaktifkan saat data lokal belum disimpan; konfirmasi sebelum publish |
+| Konfirmasi konten langsung | SELESAI DI SOURCE | Konfirmasi untuk global content dan announcement/agenda yang disimpan dalam status published/archived |
+| Pagination anggota | SELESAI DI SOURCE | API query page/pageSize/search dengan exact count; query mencari nama, NIS, kelas, jabatan |
+| Pagination galeri | SELESAI DI SOURCE | API exact count dan range; UI prev/next |
+| Pagination media | SELESAI DI SOURCE | UI prev/next; search/category filter; total bytes; warning saat scan dibatasi |
+| Pagination announcements/agenda | SELESAI DI SOURCE | API exact count dan range; UI prev/next |
+| Pagination revisions | SELESAI DI SOURCE | API exact count dan range; UI prev/next |
+| Audit viewer | SUDAH ADA | Search/filter/pagination offset dipertahankan |
+| Media referential guard | SUDAH ADA | Server menolak delete bila file masih direferensikan |
+| Preview thumbnail/metadata | SUDAH ADA | Alt text, metadata, thumbnail preview, replace workflow dipertahankan |
+| Multi-user admin/RBAC/session revoke | BELUM | Fitur backlog opsional, bukan syarat wajib Fase 3 ini |
+
+## Perubahan teknis utama
+
+- `src/components/Intro.astro`, `src/scripts/beranda.js`, `src/styles/beranda.css`: intro beralih ke welcome notice non-blocking.
+- `src/pages/404.astro`: scroll tidak dikunci dan animasi terminal periodik dihapus.
+- `src/styles/dasar.css`, `src/styles/ui.css`, `src/styles/animasi.css`: token, focus, responsive header, reduced motion, penghapusan tema mati, dan ratchet CSS.
+- `src/lib/pagination.ts`: parser pagination dengan batas page/pageSize dan metadata.
+- API `anggota`, `gallery`, `media`, `announcements`, `revisions`: pagination server-side.
+- Admin UI `members.js`, `gallery.js`, `media.js`, `announcements.js`, `system.js`: pagination state/control; pencarian anggota server-side dan media debounce.
+- `seo.js`: validasi JSON inline, unsaved state, guard navigasi, dan preview/publish gate.
+- `content.js`: konfirmasi save konten global.
+- `docs/UIUX-REFORM.md`: keputusan desain dan batas verifikasi diperbarui.
+
+## Batas teknis yang tidak disembunyikan
+
+1. Media Storage scanning tetap dibatasi 10.000 entri; API mengirim warning ketika terpotong. Pagination menavigasi hasil yang ditemukan, bukan menjamin seluruh bucket di-scan setelah limit tercapai.
+2. Guru dan skills masih editor daftar penuh dengan batas 100 item; bukan list per-item pagination.
+3. Konten global dan announcement/agenda tidak punya draft tersendiri. Confirmation mengurangi salah simpan, tetapi bukan mekanisme rollback sebelum publish.
+4. RBAC/multi-user admin dan revokasi sesi server-side belum dikerjakan.
+5. Desain detail seluruh halaman, full portfolio CSS/JS modularization, keyboard/browser E2E, WCAG AA manual, dan Core Web Vitals belum diverifikasi.
+
+## Verifikasi
+
+CI branch akan dicatat setelah workflow GitHub Actions selesai. Status build/test terdahulu dari Fase 1 tidak digunakan sebagai bukti bagi perubahan Fase 2/3 ini.

@@ -3,6 +3,9 @@ import { $, api, safeText, setStatus, state } from "./core.js";
 import { loadDashboard } from "./shell.js";
 import { appendImageThumbnail } from "./assets.js";
 
+const memberPagination = { page: 1, pageSize: 25, total: 0, totalPages: 1, hasPrevious: false, hasMore: false, requestId: 0 };
+let memberSearchTimer = null;
+
 function resetMemberForm() {
   $("member-form").reset();
   $("original_nis").value = "";
@@ -14,21 +17,44 @@ function resetMemberForm() {
   $("member-dirty").classList.add("hidden");
 }
 
-$("reset-member").addEventListener("click", resetMemberForm);
+$("reset-member").addEventListener("click", () => {
+  const dirty = !$("member-dirty").classList.contains("hidden");
+  if (dirty && !confirm("Buang perubahan anggota yang belum disimpan?")) return;
+  resetMemberForm();
+});
 
-export async function loadMembers() {
-  const payload = await api("/api/admin/anggota");
+export async function loadMembers(page = memberPagination.page) {
+  const requestId = ++memberPagination.requestId;
+  const params = new URLSearchParams({
+    page: String(page),
+    pageSize: String(memberPagination.pageSize),
+  });
+  const search = $("member-search").value.trim();
+  if (search) params.set("q", search);
+  const payload = await api(`/api/admin/anggota?${params}`);
+  if (requestId !== memberPagination.requestId) return;
   state.members = payload.data || [];
+  Object.assign(memberPagination, {
+    page: payload.page || page,
+    total: payload.total || 0,
+    totalPages: payload.totalPages || 1,
+    hasPrevious: payload.hasPrevious === true,
+    hasMore: payload.hasMore === true,
+  });
+  if (memberPagination.page > memberPagination.totalPages) {
+    await loadMembers(memberPagination.totalPages);
+    return;
+  }
   renderMembers();
 }
 
 function renderMembers() {
-  const q = $("member-search").value.toLowerCase().trim();
-  const rows = state.members.filter((m) =>
-    [m.nama, m.nis, m.kelas, m.jabatan].join(" ").toLowerCase().includes(q),
-  );
+  const rows = state.members;
   $("members-count").textContent =
-    `${state.members.length} anggota · ${rows.length} ditampilkan`;
+    `${memberPagination.total} anggota total · ${rows.length} ditampilkan`;
+  $("members-prev").disabled = !memberPagination.hasPrevious;
+  $("members-next").disabled = !memberPagination.hasMore;
+  $("members-page-label").textContent = `Halaman ${memberPagination.page} dari ${memberPagination.totalPages}`;
   const body = $("members-table");
   body.replaceChildren();
   if (!rows.length) {
@@ -87,13 +113,29 @@ function renderMembers() {
   }
 }
 
-$("member-search").addEventListener("input", renderMembers);
+$("member-search").addEventListener("input", () => {
+  window.clearTimeout(memberSearchTimer);
+  memberSearchTimer = window.setTimeout(() => {
+    loadMembers(1).catch((e) => setStatus("member-status", e.message));
+  }, 250);
+});
+
+$("members-prev").addEventListener("click", () =>
+  loadMembers(Math.max(1, memberPagination.page - 1)).catch((e) => setStatus("member-status", e.message)),
+);
+
+$("members-next").addEventListener("click", () =>
+  loadMembers(memberPagination.page + 1).catch((e) => setStatus("member-status", e.message)),
+);
 
 $("refresh-members").addEventListener("click", () =>
   loadMembers().catch((e) => setStatus("member-status", e.message)),
 );
 
 function editMember(m) {
+  const dirty = !$("member-dirty").classList.contains("hidden");
+  if (dirty && !confirm("Buang perubahan anggota yang belum disimpan dan buka anggota ini?")) return;
+  $("member-dirty").classList.add("hidden");
   $("original_nis").value = m.nis || "";
   $("member-photo-file").value = "";
   $("member-nama").value = m.nama || "";
@@ -172,7 +214,7 @@ $("member-form").addEventListener("submit", async (e) => {
     }
     setStatus("member-status", "Anggota berhasil disimpan.", true);
     resetMemberForm();
-    await loadMembers();
+    await loadMembers(1);
     await loadDashboard();
   } catch (e) {
     setStatus("member-status", e.message);
@@ -194,7 +236,7 @@ async function deleteMember(nis) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ nis, confirm: true }),
     });
-    await loadMembers();
+    await loadMembers(memberPagination.page);
     await loadDashboard();
     setStatus("member-status", "Anggota berhasil dihapus.", true);
   } catch (e) {

@@ -27,3 +27,44 @@ Aturan: `color: var(--accent)` dilarang untuk teks (tes `css-quality` akan gagal
 
 ## Utang yang disengaja
 Sekitar 325 `!important` belum dihapus: menghapusnya tanpa pemeriksaan visual berisiko merusak tampilan. Kerjakan per file (mulai `animasi.css`, `ui.css`, `tombol.css`, `anggota.css`) dengan tangkapan layar sebelum/sesudah, lalu turunkan baseline.
+
+
+## Token sistem terpadu — 1 Desember 2026
+
+Token pada `src/styles/dasar.css` melengkapi token warna yang sudah dihitung oleh `Layout.astro`.
+
+| Kelompok | Token | Penggunaan |
+| --- | --- | --- |
+| Spacing | `--space-1` sampai `--space-8` | Jarak 4–32px pada skala 4px |
+| Elevation | `--elevation-1` sampai `--elevation-3` | Bayangan permukaan ringan hingga overlay |
+| Fokus | `--focus-outline`, `--focus-offset`, `--focus-glow` | Fokus keyboard yang konsisten |
+| Motion | `--motion-fast`, `--motion-normal`, `--motion-slow` | Durasi transisi umum |
+
+Radius, skala tipografi, dan transisi dasar yang telah ada tetap dipakai. Hindari membuat token duplikat pada stylesheet halaman; tambahkan alias hanya bila kontrak komponen memerlukannya.
+
+## Implementasi UI/aksesibilitas — Fase 2
+
+- Intro beranda adalah pemberitahuan kecil yang tidak menutup konten. Konten utama langsung tersedia; pemberitahuan bisa ditutup dan hanya muncul sekali per sesi ketika storage browser tersedia.
+- Preferensi `prefers-reduced-motion` diterapkan sebagai guard global, selain guard lokal yang sudah dimiliki komponen tertentu.
+- Halaman 404 tidak mengunci scroll, tidak menjalankan animasi terminal berulang, dan menghentikan glitch/grid ketika pengguna meminta reduced motion.
+- Header mendapat breakpoint perapian untuk tablet/laptop kecil. Kontrol utama memakai target 44px; pengecualian 40px pada layar sangat sempit (≤360px) dipertahankan agar susunan header tidak meluap.
+- Tema merah yang tidak didukung oleh siklus tema (dark/light/blue) dihapus dari stylesheet dasar.
+- Jumlah `!important` berhasil diturunkan pada `animasi.css` (33→31), `dasar.css` (19→17), dan `admin.css` (7→6). Baseline CI diperbarui untuk mengunci perbaikan tersebut.
+
+Fase 2 masih memerlukan inspeksi visual browser pada viewport 320, 360, 390, 768, 1024, dan 1440px. CI build dan tes CSS tidak menggantikan uji visual maupun audit WCAG manual. Pemecahan penuh `developer-portfolio.css/js` juga belum dilakukan; perubahan monolitiknya perlu dijalankan per modul dengan visual regression, bukan dipotong secara mekanis.
+
+## Implementasi CMS/operasional — Fase 3
+
+- Draft halaman menyimpan perubahan secara privat; pratinjau membutuhkan sesi admin; publikasi dilakukan melalui RPC transaksional; pemulihan revisi menyimpan kondisi sebelumnya sebagai snapshot baru.
+- Editor JSON draft kini memvalidasi object secara inline, menandai field invalid, memperingatkan perubahan yang belum disimpan, dan menolak preview/publish sebelum draft terbaru disimpan.
+- Publikasi draft meminta konfirmasi bahwa pratinjau telah diperiksa. Perubahan pengaturan global dan penyimpanan pengumuman/agenda yang langsung berstatus terbit/arsip juga meminta konfirmasi.
+- Daftar anggota, galeri, media, pengumuman, agenda, dan riwayat revisi menggunakan pagination server-side. Pencarian anggota dilakukan di database (nama, NIS, kelas, jabatan); pencarian media tetap mendukung filter kategori dan nama file.
+- Media mempertahankan pemeriksaan referensi sebelum penghapusan, metadata/alt text, preview thumbnail, penggantian file, dan batas scanning Storage. Daftar Storage dapat menandai hasil terpotong pada 10.000 entri; pesan warning harus diperhatikan dan halaman berikutnya tidak boleh dianggap memuat seluruh bucket.
+- Audit log tetap memakai filter dan pagination. Riwayat revisi kini tidak berhenti pada 30 baris pertama.
+
+### Batas yang diketahui
+
+- Guru dan skills tetap berupa editor penggantian daftar dengan batas maksimum 100 item per jenis; ini sesuai bentuk koleksi kecil saat ini, tetapi bukan pagination per item.
+- Pengaturan global dan pengumuman/agenda tidak memiliki draft terpisah; konfirmasi menekan risiko salah simpan, tetapi tidak menggantikan preview-draft untuk setiap perubahan.
+- Multi-user admin/RBAC dan revokasi sesi server-side belum menjadi deliverable pada implementasi ini.
+- Full E2E browser, uji keyboard manual, verifikasi WCAG AA untuk semua halaman, serta metrik Core Web Vitals belum diukur oleh CI saat ini.

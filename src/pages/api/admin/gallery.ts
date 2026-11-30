@@ -2,14 +2,20 @@ import { requireAdminApi } from '../../../lib/admin-api';
 import type { APIRoute } from 'astro';
 import { cleanText, logCmsAction, readJsonRequest, isPlainRecord } from '../../../lib/cms-admin';
 import { getStorageBucket } from '../../../lib/supabase';
+import { paginationMeta, parsePagination } from '../../../lib/pagination';
 
 export const prerender = false;
 
-export const GET: APIRoute = async ({ request }) => {
+export const GET: APIRoute = async ({ request, url }) => {
   const adminAccess = requireAdminApi(request);
   if (adminAccess.response) return adminAccess.response;
   const db = adminAccess.db;
-  const { data, error } = await db.from('galeri').select('*').order('urutan').limit(500);
+  const pagination = parsePagination(url, { defaultPageSize: 48, maxPageSize: 100 });
+  const { data, error, count } = await db.from('galeri')
+    .select('*', { count: 'exact' })
+    .order('urutan', { ascending: true })
+    .order('id', { ascending: true })
+    .range(pagination.offset, pagination.offset + pagination.pageSize - 1);
   if (error) return Response.json({ error: 'Data galeri gagal dibaca. Periksa koneksi Supabase dan struktur tabel galeri.' }, { status: 500 });
   const storage = db.storage.from(getStorageBucket());
   const items = (data || []).map((row) => {
@@ -19,7 +25,7 @@ export const GET: APIRoute = async ({ request }) => {
     else if (rawSrc.startsWith('/assets/')) src = null;
     return { ...row, src, visible: row.visible !== false };
   });
-  return Response.json({ data: items }, { headers: { 'Cache-Control': 'no-store' } });
+  return Response.json({ data: items, ...paginationMeta(count, pagination) }, { headers: { 'Cache-Control': 'no-store' } });
 };
 
 export const PUT: APIRoute = async ({ request }) => {

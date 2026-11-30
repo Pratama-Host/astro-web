@@ -2,6 +2,7 @@ import { requireAdminApi } from '../../../lib/admin-api';
 import type { APIRoute } from 'astro';
 import { isPlainRecord, logCmsAction, readJsonRequest } from '../../../lib/cms-admin';
 import { AGENDA_COLUMNS, ANNOUNCEMENT_COLUMNS, validateAgendaEvent, validateAnnouncement } from '../../../lib/announcements';
+import { paginationMeta, parsePagination } from '../../../lib/pagination';
 
 export const prerender = false;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -17,9 +18,14 @@ export const GET: APIRoute = async ({ request, url }) => {
   const kind = kindOf(url);
   if (!kind) return Response.json({ error: 'Jenis harus announcements atau agenda.' }, { status: 400 });
   const cols = kind === 'agenda' ? AGENDA_COLUMNS : ANNOUNCEMENT_COLUMNS;
-  const { data, error } = await db.from(KINDS[kind]).select(cols).order('created_at', { ascending: false }).limit(200);
+  const pagination = parsePagination(url, { defaultPageSize: 25, maxPageSize: 100 });
+  const { data, error, count } = await db.from(KINDS[kind])
+    .select(cols, { count: 'exact' })
+    .order('created_at', { ascending: false })
+    .order('id', { ascending: false })
+    .range(pagination.offset, pagination.offset + pagination.pageSize - 1);
   if (error) return Response.json({ error: 'Data gagal dibaca.' }, { status: 500 });
-  return Response.json({ data: data || [] }, { headers: noStore });
+  return Response.json({ data: data || [], ...paginationMeta(count, pagination) }, { headers: noStore });
 };
 
 /** Buat (tanpa id) atau ubah (dengan id) satu item. Draft→published→archived diatur lewat field status. */

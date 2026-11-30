@@ -2,6 +2,41 @@
 import { $, api, pageNames, safeText, setStatus, state, writeIf } from "./core.js";
 import { loadDashboard } from "./shell.js";
 
+let hasSavedDraft = false;
+let draftDirty = false;
+let loadedSlug = null;
+
+function validateSeoContent() {
+  const field = $("seo-content");
+  const help = $("seo-json-validation");
+  try {
+    const value = JSON.parse(field.value || "{}");
+    if (!value || Array.isArray(value) || typeof value !== "object") {
+      throw new Error("Konten harus berupa JSON object, bukan array atau nilai tunggal.");
+    }
+    field.setCustomValidity("");
+    field.setAttribute("aria-invalid", "false");
+    help.textContent = "JSON valid. Konten belum berubah pada halaman publik.";
+    help.classList.remove("status");
+    return true;
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "JSON tidak valid.";
+    field.setCustomValidity(message);
+    field.setAttribute("aria-invalid", "true");
+    help.textContent = `JSON belum valid: ${message}`;
+    help.classList.add("status");
+    return false;
+  }
+}
+
+function syncDraftEditorState() {
+  $("seo-dirty").classList.toggle("hidden", !draftDirty);
+  $("save-page-draft").disabled = !validateSeoContent();
+  $("publish-page-draft").disabled = !hasSavedDraft || draftDirty;
+  $("preview-page-draft").disabled = !hasSavedDraft || draftDirty;
+  $("discard-page-draft").disabled = !hasSavedDraft;
+}
+
 export async function loadPages() {
   const payload = await api("/api/admin/pages");
   state.pages = payload.data || [];
@@ -25,9 +60,10 @@ async function fillSeoForm() {
   writeIf("seo-og", source?.og_image);
   writeIf("seo-content", JSON.stringify(source?.content || {}, null, 2));
   $("seo-noindex").checked = source?.noindex === true;
-  $("publish-page-draft").disabled = !draft;
-  $("preview-page-draft").disabled = !draft;
-  $("discard-page-draft").disabled = !draft;
+  loadedSlug = slug;
+  hasSavedDraft = Boolean(draft);
+  draftDirty = false;
+  syncDraftEditorState();
   setStatus(
     "seo-status",
     draft
@@ -35,6 +71,15 @@ async function fillSeoForm() {
       : "Tidak ada draft. Form menampilkan konten yang sedang dipublikasikan.",
     Boolean(draft),
   );
+}
+
+async function selectSeoPage(slug) {
+  if (draftDirty && !confirm("Ada perubahan yang belum disimpan. Buang perubahan lokal dan ganti halaman?")) {
+    $("seo-page").value = loadedSlug || "/";
+    return;
+  }
+  $("seo-page").value = slug;
+  await fillSeoForm();
 }
 
 function renderSeoList() {
@@ -55,21 +100,25 @@ function renderSeoList() {
       `Edit SEO ${pageNames[p.slug] || p.slug}`,
     );
     button.addEventListener("click", () => {
-      $("seo-page").value = p.slug;
-      fillSeoForm();
+      selectSeoPage(p.slug).catch((e) => setStatus("seo-status", e.message));
     });
     row.append(button);
     root.append(row);
   }
 }
 
-$("seo-page").addEventListener("change", () =>
-  fillSeoForm().catch((e) => setStatus("seo-status", e.message)),
-);
+$("seo-page").addEventListener("change", () => {
+  if (draftDirty && !confirm("Ada perubahan yang belum disimpan. Buang perubahan lokal dan ganti halaman?")) {
+    $("seo-page").value = loadedSlug || "/";
+    return;
+  }
+  fillSeoForm().catch((e) => setStatus("seo-status", e.message));
+});
 
-$("reload-seo").addEventListener("click", () =>
-  loadPages().catch((e) => setStatus("seo-status", e.message)),
-);
+$("reload-seo").addEventListener("click", () => {
+  if (draftDirty && !confirm("Muat ulang akan membuang perubahan lokal yang belum disimpan. Lanjutkan?")) return;
+  loadPages().catch((e) => setStatus("seo-status", e.message));
+});
 
 function readSeoForm() {
   let content;
@@ -90,10 +139,20 @@ function readSeoForm() {
   };
 }
 
+$("seo-form").addEventListener("input", (event) => {
+  if (event.target?.id === "seo-page") return;
+  draftDirty = true;
+  syncDraftEditorState();
+});
+
 $("seo-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   let data;
   try {
+    if (!validateSeoContent()) {
+      $("seo-content").reportValidity();
+      return;
+    }
     data = readSeoForm();
   } catch (error) {
     setStatus("seo-status", error.message);
@@ -118,9 +177,13 @@ $("seo-form").addEventListener("submit", async (e) => {
 
 $("publish-page-draft").addEventListener("click", async () => {
   const slug = $("seo-page").value;
+  if (draftDirty) {
+    setStatus("seo-status", "Simpan perubahan sebagai draft terlebih dahulu, lalu buka pratinjau sebelum publikasi.");
+    return;
+  }
   if (
     !confirm(
-      `Publikasikan draft untuk ${pageNames[slug] || slug}? Konten publik akan berubah.`,
+      `Sudah memeriksa pratinjau draft untuk ${pageNames[slug] || slug}? Publikasi akan mengganti konten yang dilihat semua pengunjung.`,
     )
   )
     return;
@@ -143,6 +206,10 @@ $("publish-page-draft").addEventListener("click", async () => {
 });
 
 $("preview-page-draft").addEventListener("click", () => {
+  if (draftDirty) {
+    setStatus("seo-status", "Simpan perubahan sebagai draft terlebih dahulu sebelum membuka pratinjau.");
+    return;
+  }
   const slug = $("seo-page").value;
   window.open(
     `${slug === "/" ? "/" : slug}?previewDraft=1`,
@@ -153,7 +220,7 @@ $("preview-page-draft").addEventListener("click", () => {
 
 $("discard-page-draft").addEventListener("click", async () => {
   const slug = $("seo-page").value;
-  if (!confirm(`Buang draft untuk ${pageNames[slug] || slug}?`)) return;
+  if (!confirm(`Buang draft tersimpan dan perubahan lokal untuk ${pageNames[slug] || slug}? Halaman publik tidak berubah.`)) return;
   try {
     await api("/api/admin/drafts", {
       method: "POST",
@@ -169,4 +236,11 @@ $("discard-page-draft").addEventListener("click", async () => {
   } catch (error) {
     setStatus("seo-status", error.message);
   }
+});
+
+
+window.addEventListener("beforeunload", (event) => {
+  if (!draftDirty) return;
+  event.preventDefault();
+  event.returnValue = "";
 });

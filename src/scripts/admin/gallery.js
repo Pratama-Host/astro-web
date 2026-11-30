@@ -4,14 +4,27 @@ import { loadDashboard } from "./shell.js";
 import { appendImageThumbnail } from "./assets.js";
 import { loadMedia } from "./media.js";
 
-export async function loadGallery() {
-  const payload = await api("/api/admin/gallery");
+const galleryPagination = { page: 1, pageSize: 48, total: 0, totalPages: 1, hasPrevious: false, hasMore: false };
+
+export async function loadGallery(page = galleryPagination.page) {
+  const params = new URLSearchParams({ page: String(page), pageSize: String(galleryPagination.pageSize) });
+  const payload = await api(`/api/admin/gallery?${params}`);
   state.gallery = payload.data || [];
+  Object.assign(galleryPagination, {
+    page: payload.page || page,
+    total: payload.total || 0,
+    totalPages: payload.totalPages || 1,
+    hasPrevious: payload.hasPrevious === true,
+    hasMore: payload.hasMore === true,
+  });
   renderGallery();
 }
 
 function renderGallery() {
-  $("gallery-count").textContent = `${state.gallery.length} item galeri`;
+  $("gallery-count").textContent = `${galleryPagination.total} item · ${state.gallery.length} ditampilkan`;
+  $("gallery-prev").disabled = !galleryPagination.hasPrevious;
+  $("gallery-next").disabled = !galleryPagination.hasMore;
+  $("gallery-page-label").textContent = `Halaman ${galleryPagination.page} dari ${galleryPagination.totalPages}`;
   const grid = $("gallery-grid");
   grid.replaceChildren();
   if (!state.gallery.length) {
@@ -153,7 +166,15 @@ async function deleteGallery(id) {
 }
 
 $("refresh-gallery").addEventListener("click", () =>
-  loadGallery().catch((e) => setStatus("gallery-upload-status", e.message)),
+  loadGallery(galleryPagination.page).catch((e) => setStatus("gallery-upload-status", e.message)),
+);
+
+$("gallery-prev").addEventListener("click", () =>
+  loadGallery(Math.max(1, galleryPagination.page - 1)).catch((e) => setStatus("gallery-upload-status", e.message)),
+);
+
+$("gallery-next").addEventListener("click", () =>
+  loadGallery(galleryPagination.page + 1).catch((e) => setStatus("gallery-upload-status", e.message)),
 );
 
 $("gallery-upload-form").addEventListener("submit", async (e) => {
@@ -176,8 +197,8 @@ $("gallery-upload-form").addEventListener("submit", async (e) => {
       `${files.length} foto berhasil diunggah.`,
       true,
     );
-    await loadGallery();
-    await loadMedia();
+    await loadGallery(1);
+    await loadMedia(1);
     await loadDashboard();
   } catch (e) {
     setStatus("gallery-upload-status", e.message);

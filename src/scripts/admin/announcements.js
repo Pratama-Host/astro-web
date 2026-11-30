@@ -5,6 +5,12 @@ const state = {
   kind: "announcements",
   items: [],
   requestId: 0,
+  page: 1,
+  pageSize: 25,
+  total: 0,
+  totalPages: 1,
+  hasPrevious: false,
+  hasMore: false,
 };
 
 const isAgenda = () => state.kind === "agenda";
@@ -42,6 +48,7 @@ function fromLocalInput(value) {
 
 function setKind(kind) {
   state.kind = kind === "agenda" ? "agenda" : "announcements";
+  state.page = 1;
   const newsButton = $("announcement-kind-news");
   const agendaButton = $("announcement-kind-agenda");
   newsButton.className = `btn${isAgenda() ? " ghost" : ""}`;
@@ -90,7 +97,10 @@ function renderItems() {
   const root = $("announcement-list");
   root.replaceChildren();
   const count = state.items.length;
-  $("announcement-count").textContent = `${count} item · maksimum 200 item per daftar`;
+  $("announcement-count").textContent = `${state.total} item total · ${count} ditampilkan`;
+  $("announcement-prev").disabled = !state.hasPrevious;
+  $("announcement-next").disabled = !state.hasMore;
+  $("announcement-page-label").textContent = `Halaman ${state.page} dari ${state.totalPages}`;
 
   if (!count) {
     root.append(
@@ -192,20 +202,28 @@ function fillForm(item) {
   $("announcement-title").focus();
 }
 
-export async function loadAnnouncements() {
+export async function loadAnnouncements(page = state.page) {
   const root = $("announcement-list");
   const kind = state.kind;
   const requestId = ++state.requestId;
   root.replaceChildren(safeText("div", "Memuat konten…", "empty"));
   try {
-    const payload = await api(`/api/admin/announcements?type=${kind}`);
+    const payload = await api(`${endpoint()}&page=${page}&pageSize=${state.pageSize}`);
     if (requestId !== state.requestId || kind !== state.kind) return;
     state.items = Array.isArray(payload.data) ? payload.data : [];
+    Object.assign(state, {
+      page: payload.page || page,
+      total: payload.total || 0,
+      totalPages: payload.totalPages || 1,
+      hasPrevious: payload.hasPrevious === true,
+      hasMore: payload.hasMore === true,
+    });
     renderItems();
     setStatus("announcement-status", "Daftar berhasil dimuat.", true);
   } catch (error) {
     if (requestId !== state.requestId || kind !== state.kind) return;
     state.items = [];
+    Object.assign(state, { total: 0, totalPages: 1, hasPrevious: false, hasMore: false });
     renderItems();
     setStatus(
       "announcement-status",
@@ -228,7 +246,15 @@ $("announcement-kind-agenda").addEventListener("click", () => {
 
 $("announcement-reset").addEventListener("click", resetForm);
 $("announcement-refresh").addEventListener("click", () =>
-  loadAnnouncements(),
+  loadAnnouncements(state.page),
+);
+
+$("announcement-prev").addEventListener("click", () =>
+  loadAnnouncements(Math.max(1, state.page - 1)),
+);
+
+$("announcement-next").addEventListener("click", () =>
+  loadAnnouncements(state.page + 1),
 );
 
 $("announcement-form").addEventListener("submit", async (event) => {
@@ -286,6 +312,13 @@ $("announcement-form").addEventListener("submit", async (event) => {
     };
   }
 
+  if (payload.status === "published") {
+    if (!confirm("Simpan dan terbitkan item ini? Informasi akan terlihat oleh pengunjung sesuai jadwal publikasinya.")) return;
+  }
+  if (payload.status === "archived") {
+    if (!confirm("Simpan item ini sebagai arsip? Item tidak lagi ditampilkan sebagai konten aktif.")) return;
+  }
+
   const button = $("announcement-save");
   button.disabled = true;
   setStatus("announcement-status", id ? "Menyimpan perubahan…" : "Menyimpan item…");
@@ -296,7 +329,8 @@ $("announcement-form").addEventListener("submit", async (event) => {
       body: JSON.stringify(payload),
     });
     resetForm();
-    await loadAnnouncements();
+    state.page = 1;
+    await loadAnnouncements(1);
     setStatus("announcement-status", "Item berhasil disimpan.", true);
   } catch (error) {
     setStatus(
