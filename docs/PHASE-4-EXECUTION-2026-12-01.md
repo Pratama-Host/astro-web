@@ -20,4 +20,4 @@ Fase ini memilih pengujian yang bisa dijalankan otomatis tanpa kredensial admin 
 
 ## Status verifikasi
 
-CI PR #15: PASS (`npm ci`, `npm audit --audit-level=high`, Astro check 0 error/0 warning/3 hints, ESLint, Vitest 22 file/107 test, Astro build). Live smoke PR #15: PASS untuk keenam rute sebelum perubahan HSTS masuk ke deployment (keenam HTTP 200, HTML valid). HSTS fix sudah masuk branch, tetapi belum live-verified sampai Worker clone menerima deployment baru dan monitor berjalan kembali. Monitoring berkala belum dapat diklaim aktif teruji sebelum ada run terjadwal setelah deployment.
+CI PR #15 sebelum perbaikan HSTS: PASS (`npm ci`, `npm audit --audit-level=high`, Astro check 0 error/0 warning/3 hints, ESLint, Vitest 22 file/107 test, Astro build). Live smoke PR #15: PASS untuk keenam rute sebelum perubahan HSTS masuk ke deployment (keenam HTTP 200, HTML valid). HSTS fix sudah masuk branch, tetapi belum live-verified sampai Worker clone menerima deployment baru dan monitor berjalan kembali. Monitoring berkala belum dapat diklaim aktif teruji sebelum ada run terjadwal setelah deployment.
