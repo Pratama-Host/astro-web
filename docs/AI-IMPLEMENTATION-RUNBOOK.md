@@ -138,7 +138,9 @@ Untuk tiap route catat method, session check, Origin check untuk mutasi, body li
 **Kriteria selesai:** `docs/ADMIN-API-CONTRACT.md` dan tes per route; tidak ada mutasi tanpa server-side authorization/validation; semua error privat no-store; perilaku audit best-effort jelas.
 
 ### SEC-02 — Tes autentikasi dan session cookie yang lengkap
-**Status:** TESTS CODED — NEEDS_RUNTIME · **Dependensi:** SEC-01 · **Dampak:** P1
+**Status:** VERIFIED CI — 17 SEC-02 CASES · **Dependensi:** SEC-01 · **Dampak:** P1
+
+**Verifikasi Fase 5 (1-12-2026):** `tests/admin-auth.test.ts` sekarang mencakup same-origin untuk safe/mutation methods, variasi Origin malformed/cross-origin/sibling/port, signature HMAC, expiry 8 jam dan batas detik kedaluwarsa, token malformed/tampered/expired, secret hilang/pendek, cookie logout, serta password edge cases. GitHub Actions CI #95 lulus dengan 22 test files / 119 tests total; Astro check, ESLint, audit high, dan build juga lulus. Ini bukti unit/CI, bukan penetration test atau browser runtime audit.
 
 **Source:** `src/lib/admin-auth.ts`, login/logout API, `tests/admin-auth.test.ts`.
 
