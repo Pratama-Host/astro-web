@@ -1,6 +1,8 @@
 import fallbackData from '../data/G.json';
 import { getSupabaseAdmin, getSupabasePublic, getStorageBucket } from './supabase';
 import { createTtlCache } from './ttl-cache';
+import { deepMergeJson as deepMerge } from './safe-deep-merge';
+import { buildHomepageStats } from './homepage-stats';
 import { isAdminRequest } from './admin-auth';
 import { PUBLIC_GALLERY_COLUMNS, PUBLIC_MEMBER_COLUMNS, SHOW_MEMBER_NIS, stripPrivateMemberFields } from './public-data-policy';
 
@@ -34,20 +36,8 @@ function cloneFallback(client?: NonNullable<ReturnType<typeof getSupabaseAdmin>>
   const cleaned = resolveFallbackAssets(copy) as JsonRecord;
   if (Array.isArray(cleaned.namaSiswa)) cleaned.namaSiswa = cleaned.namaSiswa.map(stripPrivateMemberFields);
   if (Array.isArray(cleaned.galeri)) cleaned.galeri = cleaned.galeri.filter((item: JsonRecord) => item?.src);
+  cleaned.stats = buildHomepageStats(cleaned);
   return cleaned;
-}
-
-function deepMerge(base: any, override: any): any {
-  if (Array.isArray(override)) return override;
-  if (override === undefined) return base;
-  if (override === null || typeof override !== 'object') return override;
-  const result = base && typeof base === 'object' && !Array.isArray(base) ? { ...base } : {};
-  for (const [key, value] of Object.entries(override)) {
-    result[key] = value && typeof value === 'object' && !Array.isArray(value)
-      ? deepMerge(result[key], value)
-      : value;
-  }
-  return result;
 }
 
 function resolveStorageReference(value: string | null | undefined, client: NonNullable<ReturnType<typeof getSupabaseAdmin>>) {
@@ -308,7 +298,7 @@ export async function getSiteData(): Promise<JsonRecord> {
     if (teachersResult.data?.length === PUBLIC_QUERY_LIMITS.teachers) console.warn('[data:getSiteData] batas guru publik tercapai; evaluasi pagination.');
     if (skillsResult.data?.length === PUBLIC_QUERY_LIMITS.skills) console.warn('[data:getSiteData] batas skills publik tercapai; evaluasi pagination.');
     const resolvedSettings = resolveNestedStorageReferences(storedSettings || {}, client);
-    const result: JsonRecord = deepMerge(fallback, resolvedSettings);
+    const result: JsonRecord = deepMerge<JsonRecord>(fallback, resolvedSettings);
 
     if (!membersResult.error && membersResult.data) {
       const members = membersResult.data.filter((row: JsonRecord) => row.visible !== false).map((row) => mapMember(row, client));
@@ -324,6 +314,7 @@ export async function getSiteData(): Promise<JsonRecord> {
     if (!skillsResult.error && skillsResult.data) {
       result.skills = skillsResult.data.map((row) => ({ nama: row.nama, level: row.level, icon: row.icon, desc: row.deskripsi }));
     }
+    result.stats = buildHomepageStats(result);
     return result;
   } catch (error) {
     logDataError('getSiteData', error);

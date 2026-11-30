@@ -20,7 +20,8 @@ Aturan berikut dipakai saat menambah endpoint, komponen, atau field CMS. Status 
 
 ## Backup, publikasi dan siklus hidup
 
-- Export CMS dapat memuat identitas internal, member records, draft, revisions, dan audit. Perlakukan file sebagai data privat: enkripsi saat disimpan/dikirim, batasi akses, jangan commit ke repository.
+- Export CMS memuat member records (termasuk identifier internal), draft, revisions, dan metadata operasional. Endpoint export baru mengecualikan `admin_audit_logs` karena audit bersifat append-only; bundle lama yang memuat audit tetap diterima tetapi data audit diabaikan saat restore.
+- CMS JSON saat ini **belum dienkripsi oleh aplikasi**. Perlakukan unduhan sebagai plaintext privat: simpan hanya pada media terenkripsi, enkripsi sebelum transfer/off-site, batasi akses, tetapkan retensi, dan jangan commit ke repository. Jangan mengklaim enkripsi hanya karena koneksi HTTPS.
 - `media_assets` adalah metadata/index referensi; byte asli, audio, foto, dokumen dan thumbnail tersimpan terpisah pada Supabase Storage. Backup DB/CMS JSON saja tidak memulihkan file yang terhapus.
 - NIS merupakan identifier internal (termasuk bila dipakai sebagai unique key admin); jangan pernah tampilkan pada HTML/JSON publik atau dokumentasi. Jalur publik memakai kolom eksplisit dan `SHOW_MEMBER_NIS = false`.
 - Foto, audio, social links dan karya siswa memerlukan persetujuan pengelola/ pemilik data. Prosedur pencabutan dan retensi per cohort belum diputuskan dalam source ini; minta keputusan pengelola sebelum implementasi penghapusan/retensi otomatis.

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   normalizeBackupSections,
+  stripAuditLogsFromBackup,
   validateAgendaBackupRows,
   validateAnnouncementBackupRows,
 } from '../src/lib/backup-validation';
@@ -17,6 +18,26 @@ const agenda = {
 };
 
 describe('CMS backup collection compatibility', () => {
+  it('removes append-only audit logs from newly exported backup payloads', () => {
+    const sanitized = stripAuditLogsFromBackup({
+      format: 'tkj-xi9-cms-backup',
+      anggota: [],
+      admin_audit_logs: [{ id: 'private-audit-row', actor_email: 'operator@example.test' }],
+    });
+    expect(sanitized).not.toHaveProperty('admin_audit_logs');
+    expect(sanitized).toMatchObject({ format: 'tkj-xi9-cms-backup', anggota: [] });
+  });
+
+  it('continues accepting legacy bundles that contain audit log data without restoring it', () => {
+    const legacy = normalizeBackupSections({
+      format: 'tkj-xi9-cms-backup',
+      version: 1,
+      admin_audit_logs: [{ id: 'legacy-audit-row' }],
+    });
+    expect(legacy.admin_audit_logs).toBeDefined();
+    expect(stripAuditLogsFromBackup(legacy)).not.toHaveProperty('admin_audit_logs');
+  });
+
   it('adds empty announcements and agenda sections to legacy v1 bundles', () => {
     expect(normalizeBackupSections({ format: 'tkj-xi9-cms-backup', version: 1 })).toMatchObject({
       announcements: [], agenda_events: [],

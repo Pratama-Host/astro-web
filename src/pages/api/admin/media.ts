@@ -1,10 +1,10 @@
+import { requireAdminApi } from '../../../lib/admin-api';
 import type { APIRoute } from 'astro';
 import { Buffer } from 'node:buffer';
 import { randomUUID } from 'node:crypto';
-import { isAdminRequest, unauthorizedResponse } from '../../../lib/admin-auth';
 import { cleanText, containsAnyReference, logCmsAction, readRequestBytes, readJsonRequest, isPlainRecord } from '../../../lib/cms-admin';
 import { inspectMediaFile, isVerifiedWebpThumbnail } from '../../../lib/media-validation';
-import { getSupabaseAdmin, getStorageBucket } from '../../../lib/supabase';
+import { getStorageBucket } from '../../../lib/supabase';
 
 export const prerender = false;
 
@@ -52,9 +52,9 @@ async function readPagedRows(db: any, table: string, columns: string, orderColum
 }
 
 export const GET: APIRoute = async ({ request, url }) => {
-  if (!isAdminRequest(request)) return unauthorizedResponse();
-  const db = getSupabaseAdmin();
-  if (!db) return Response.json({ error: 'Supabase belum tersedia.' }, { status: 503 });
+  const adminAccess = requireAdminApi(request, "Supabase belum tersedia.");
+  if (adminAccess.response) return adminAccess.response;
+  const db = adminAccess.db;
 
   const indexedResult = await readPagedRows(db, 'media_assets', '*', 'object_path', MAX_LISTED_MEDIA);
   const indexedRows = indexedResult.error ? [] : indexedResult.rows;
@@ -122,9 +122,9 @@ export const GET: APIRoute = async ({ request, url }) => {
 };
 
 export const POST: APIRoute = async ({ request }) => {
-  if (!isAdminRequest(request)) return unauthorizedResponse();
-  const db = getSupabaseAdmin();
-  if (!db) return Response.json({ error: 'Supabase belum tersedia.' }, { status: 503 });
+  const adminAccess = requireAdminApi(request, "Supabase belum tersedia.");
+  if (adminAccess.response) return adminAccess.response;
+  const db = adminAccess.db;
 
   const bodyResult = await readRequestBytes(request, MAX_UPLOAD_BODY_BYTES);
   if (bodyResult.tooLarge || !bodyResult.bytes) return Response.json({ error: 'Ukuran total upload maksimum 22 MB (termasuk thumbnail).' }, { status: 413 });
@@ -183,7 +183,7 @@ export const POST: APIRoute = async ({ request }) => {
   }
 
   const prefix = category === 'assets-global' ? `assets-global/${effectiveGlobalType}` : category;
-  const objectPath = replacePath || `${prefix}/${Date.now()}-${randomUUID().slice(0, 8)}-${filename}`;
+  const objectPath = replacePath || `${prefix}/${Date.now()}-${randomUUID()}-${filename}`;
   const storage = db.storage.from(getStorageBucket());
 
   let existingAsset: any = null;
@@ -206,7 +206,7 @@ export const POST: APIRoute = async ({ request }) => {
   if (thumbnail) {
     const parent = objectPath.split('/').slice(0, -1).join('/');
     const leaf = objectPath.split('/').pop() || filename;
-    const version = `${Date.now()}-${randomUUID().slice(0, 8)}`;
+    const version = `${Date.now()}-${randomUUID()}`;
     thumbnailPath = `${parent ? `${parent}/` : ''}_thumbnails/${leaf}.${version}.webp`;
     const thumbBytes = Buffer.from(await thumbnail.arrayBuffer());
     const thumbResult = await storage.upload(thumbnailPath, thumbBytes, {
@@ -311,9 +311,9 @@ export const POST: APIRoute = async ({ request }) => {
 };
 
 export const PATCH: APIRoute = async ({ request }) => {
-  if (!isAdminRequest(request)) return unauthorizedResponse();
-  const db = getSupabaseAdmin();
-  if (!db) return Response.json({ error: 'Supabase belum tersedia.' }, { status: 503 });
+  const adminAccess = requireAdminApi(request, "Supabase belum tersedia.");
+  if (adminAccess.response) return adminAccess.response;
+  const db = adminAccess.db;
   const parsedBody = await readJsonRequest(request, 8192);
   if (parsedBody.error === 'too_large') return Response.json({ error: 'Ukuran JSON melebihi batas yang diizinkan.' }, { status: 413 });
   if (parsedBody.error || !isPlainRecord(parsedBody.data)) return Response.json({ error: 'JSON tidak valid.' }, { status: 400 });
@@ -349,9 +349,9 @@ export const PATCH: APIRoute = async ({ request }) => {
 };
 
 export const DELETE: APIRoute = async ({ request }) => {
-  if (!isAdminRequest(request)) return unauthorizedResponse();
-  const db = getSupabaseAdmin();
-  if (!db) return Response.json({ error: 'Supabase belum tersedia.' }, { status: 503 });
+  const adminAccess = requireAdminApi(request, "Supabase belum tersedia.");
+  if (adminAccess.response) return adminAccess.response;
+  const db = adminAccess.db;
   const parsedBody = await readJsonRequest(request, 8 * 1024);
   if (parsedBody.error === 'too_large') return Response.json({ error: 'Ukuran JSON melebihi batas yang diizinkan.' }, { status: 413 });
   if (parsedBody.error || !isPlainRecord(parsedBody.data)) return Response.json({ error: 'JSON tidak valid.' }, { status: 400 });
