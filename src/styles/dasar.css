@@ -67,6 +67,24 @@
   --text-2xl: 1.6rem;
   --text-3xl: 2rem;
 
+  /* Spacing, elevation, focus and motion tokens */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --elevation-1: 0 2px 8px rgba(0, 0, 0, 0.18);
+  --elevation-2: 0 8px 24px rgba(0, 0, 0, 0.24);
+  --elevation-3: 0 18px 48px rgba(0, 0, 0, 0.32);
+  --focus-outline: 2px solid var(--accent-2, var(--accent));
+  --focus-offset: 3px;
+  --focus-glow: 0 0 0 4px rgba(var(--accent-rgb), 0.16);
+  --motion-fast: 120ms ease;
+  --motion-normal: 180ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  --motion-slow: 280ms cubic-bezier(0.2, 0.7, 0.2, 1);
+
   /* Layout */
   --top-h: 64px;
 
@@ -173,36 +191,7 @@
   box-shadow: 0 2px 10px rgba(59, 130, 246, 0.3);
 }
 
-/* ================================================================
-   TEMA: Red (Saturated)
-   ================================================================ */
-[data-theme="red"] {
-  --bg: #450a0a;
-  --bg-2: #7f1d1d;
-  --bg-3: #991b1b;
-  --surface: #7f1d1d;
-  --surface-2: #991b1b;
-  --surface-3: #b91c1c;
-  --text-1: #ffffff;
-  --text-2: #fecaca;
-  --text-3: #fca5a5;
-  --accent: #ffffff;
-  --accent-2: #fecaca;
-  --border: rgba(255, 255, 255, 0.15);
-  --border-mid: rgba(255, 255, 255, 0.25);
-}
-
-[data-theme="red"] i,
-[data-theme="red"] svg,
-[data-theme="red"] [class*="fa-"],
-[data-theme="red"] .fas,
-[data-theme="red"] .fab,
-[data-theme="red"] .skill-bar-name i,
-[data-theme="red"] .dev-content-icon i,
-[data-theme="red"] .dev-tab-icon {
-  color: #ffffff !important;
-  fill: #ffffff !important;
-}
+/* Only dark, light, and blue are supported themes. */
 
 /* ================================================================
    RESET
