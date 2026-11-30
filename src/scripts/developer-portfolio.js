@@ -1,3 +1,5 @@
+import { safePortfolioUrl } from "./developer-portfolio-utils.js";
+
 (() => {
   "use strict";
 
@@ -30,18 +32,6 @@
     ["#9BE7FF", "#FFB4A2", "#5B3A9E"],
     ["#B7E4C7", "#FFD6A5", "#7B2CBF"],
   ];
-
-  const safeUrl = (value) => {
-    if (typeof value !== "string" || value.length > 2048) return null;
-    try {
-      const url = new URL(value, window.location.href);
-      return ["https:", "http:", "mailto:", "tel:"].includes(url.protocol)
-        ? url.href
-        : null;
-    } catch {
-      return null;
-    }
-  };
 
   const showToast = (message) => {
     const toast = $("#toast");
@@ -543,7 +533,7 @@
     }
 
     if (target.hasAttribute("data-link")) {
-      const destination = safeUrl(target.getAttribute("data-link") || "");
+      const destination = safePortfolioUrl(target.getAttribute("data-link") || "", window.location.href);
       if (!destination) return;
       const anchor = document.createElement("a");
       anchor.href = destination;
@@ -807,7 +797,7 @@
   });
 
   $$("[data-link]").forEach((element) => {
-    const url = safeUrl(element.getAttribute("data-link") || "");
+    const url = safePortfolioUrl(element.getAttribute("data-link") || "", window.location.href);
     if (!url) {
       element.setAttribute("aria-disabled", "true");
       element.classList.add("is-disabled");
