@@ -183,7 +183,7 @@ export const POST: APIRoute = async ({ request }) => {
   }
 
   const prefix = category === 'assets-global' ? `assets-global/${effectiveGlobalType}` : category;
-  const objectPath = replacePath || `${prefix}/${Date.now()}-${randomUUID().slice(0, 8)}-${filename}`;
+  const objectPath = replacePath || `${prefix}/${Date.now()}-${randomUUID()}-${filename}`;
   const storage = db.storage.from(getStorageBucket());
 
   let existingAsset: any = null;
@@ -206,7 +206,7 @@ export const POST: APIRoute = async ({ request }) => {
   if (thumbnail) {
     const parent = objectPath.split('/').slice(0, -1).join('/');
     const leaf = objectPath.split('/').pop() || filename;
-    const version = `${Date.now()}-${randomUUID().slice(0, 8)}`;
+    const version = `${Date.now()}-${randomUUID()}`;
     thumbnailPath = `${parent ? `${parent}/` : ''}_thumbnails/${leaf}.${version}.webp`;
     const thumbBytes = Buffer.from(await thumbnail.arrayBuffer());
     const thumbResult = await storage.upload(thumbnailPath, thumbBytes, {

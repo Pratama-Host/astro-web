@@ -18,6 +18,12 @@ describe('media upload allowlist and batch safety contract', () => {
     expect(uploader).toContain('targetExtension !== extension');
   });
 
+  it('uses a full UUID token for new public object and thumbnail paths', () => {
+    expect(api).toContain('randomUUID()}-${filename}');
+    expect(api).toContain('`${Date.now()}-${randomUUID()}`');
+    expect(api).not.toContain('randomUUID().slice(0, 8)');
+  });
+
   it('rejects traversal/duplicate targets and provides an offline dry-run', () => {
     expect(uploader).toContain("part !== '..'");
     expect(uploader).toContain('seenTargets.has(item.targetPath)');

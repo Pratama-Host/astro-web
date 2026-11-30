@@ -18,7 +18,7 @@ Pekerjaan source berada pada branch `work/phase-1-trusted-data` dan Pull Request
 | D-05 — trigger `updated_at` | BLOCKED | 13 tabel memiliki kolom `updated_at`, tetapi tidak ditemukan trigger pada tabel-tabel tersebut |
 | D-06 — indeks parsial `visible` | BLOCKED | Tidak ditemukan indeks `visible` pada `anggota` dan `galeri` |
 | D-07 — default privileges | BLOCKED | Default ACL `supabase_admin` pada hosted masih memberi hak luas ke `anon` dan `authenticated` |
-| D-08 — Storage draft/private | BLOCKED | Bucket `astro` masih publik; halaman publik menggunakan URL publik. Perubahan bucket tanpa jalur signed URL akan memutus media |
+| D-08 — Storage draft/private | PARTIAL MITIGATION | Upload baru memakai UUID penuh pada object path, tetapi bucket `astro` tetap publik dan path lama tetap dapat diakses publik; private bucket/signed URL belum diterapkan |
 | D-09 — RLS | READ-ONLY VERIFIED | 17/17 tabel public memiliki RLS aktif; smoke test belum dijalankan pada disposable |
 | B-06 — envelope API | SELESAI | Semua JSON `/api/admin/*` mendapat boolean `ok`, field lama `data`, `snapshot`, dan `error` dipertahankan |
 | B-07 — helper auth | SELESAI | 14 route CMS memakai `requireAdminApi()` |
@@ -35,7 +35,7 @@ Project ref: `qwffhznzcjorhapzzklr`.
 - Tidak ditemukan trigger `updated_at` pada 13 tabel yang memiliki kolom tersebut.
 - Tidak ditemukan indeks yang menggunakan kolom `visible` pada tabel `anggota` dan `galeri`.
 - Default privileges milik `supabase_admin` masih memberi `anon` dan `authenticated` hak table/sequence/function yang luas untuk objek baru.
-- Bucket `astro` bersifat publik, batas file 20 MiB, dan memakai allowlist MIME.
+- Bucket `astro` bersifat publik, batas file 20 MiB, dan memakai allowlist MIME. Upload baru kini memakai UUID penuh pada object path; ini mengurangi kemungkinan path ditebak, tetapi bukan pengganti otorisasi private bucket.
 - `admin_audit_logs` memiliki trigger konteks aktor serta trigger penolak update/delete. Fungsi restore tidak memasukkan tabel tersebut ke daftar tabel yang dipulihkan. Fungsi export database masih menghasilkan field audit; endpoint aplikasi sekarang membuang field tersebut sebelum mengirim file.
 
 ## Verifikasi source
@@ -64,7 +64,7 @@ Tidak ada database, Storage, maupun konten hosted yang diubah. Tidak ada migrati
 3. Setelah histori selaras, buat migration baru melalui Supabase CLI.
 4. Uji trigger `updated_at`, indeks parsial, dan default privileges di disposable.
 5. Jalankan smoke test RLS/anon dan RPC CMS pada disposable.
-6. Tentukan pemisahan media publik dan draft. Jangan ubah bucket `astro` menjadi private sebelum signed URL dan rendering publik diuji.
+6. Tentukan pemisahan media publik dan draft. Upload baru memakai UUID penuh sebagai mitigasi sementara; jangan ubah bucket `astro` menjadi private sebelum signed URL dan rendering publik diuji.
 7. Putuskan enkripsi export dan retensi backup; saat ini CMS JSON masih plaintext.
 8. Review dan setujui konten CMS aktif sebelum visi/misi/prestasi diubah.
 
