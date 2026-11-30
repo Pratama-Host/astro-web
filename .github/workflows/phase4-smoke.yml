@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'scripts/smoke-live.mjs'
+      - 'src/middleware.ts'
       - '.github/workflows/phase4-smoke.yml'
   workflow_dispatch:
   schedule:
