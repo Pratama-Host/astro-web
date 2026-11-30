@@ -36,7 +36,7 @@ async function checkRoute(path) {
   const passed = response.status === 200
     && contentType.toLowerCase().includes('text/html')
     && body.length > 100
-    && /(?:^|;)\\s*max-age=31536000(?:;|$)/i.test(hsts);
+    && /(?:^|;)\s*max-age=31536000(?:;|$)/i.test(hsts);
 
   console.log(`${passed ? 'PASS' : 'FAIL'} ${path} status=${response.status} content-type=${contentType} bytes=${body.length} hsts=${hsts || 'MISSING'}`);
 
