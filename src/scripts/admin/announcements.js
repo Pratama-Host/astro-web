@@ -223,6 +223,7 @@ export async function loadAnnouncements(page = state.page) {
   } catch (error) {
     if (requestId !== state.requestId || kind !== state.kind) return;
     state.items = [];
+    Object.assign(state, { total: 0, totalPages: 1, hasPrevious: false, hasMore: false });
     renderItems();
     setStatus(
       "announcement-status",
