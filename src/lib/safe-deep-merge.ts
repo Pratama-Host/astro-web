@@ -15,7 +15,7 @@ function copySafeJson(value: unknown): unknown {
     if (UNSAFE_KEYS.has(key)) continue;
     result[key] = copySafeJson(entry);
   }
-  return result as T;
+  return result;
 }
 
 /**
@@ -34,5 +34,5 @@ export function deepMergeJson<T = unknown>(base: unknown, override: unknown): T 
       ? deepMergeJson(result[key], value)
       : copySafeJson(value);
   }
-  return result;
+  return result as T;
 }
