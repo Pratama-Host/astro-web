@@ -89,8 +89,8 @@ export async function encryptCmsBackup(payload: unknown): Promise<EncryptedBacku
 
 export async function decryptCmsBackup(envelope: EncryptedBackupEnvelope): Promise<unknown> {
   if (!isEncryptedBackupEnvelope(envelope)) throw new Error('Format backup terenkripsi tidak dikenali.');
-  const nonce = fromBase64(envelope.nonce);
-  const ciphertext = fromBase64(envelope.ciphertext);
+  const nonce = fromBase64(envelope.nonce) as Uint8Array<ArrayBuffer>;
+  const ciphertext = fromBase64(envelope.ciphertext) as Uint8Array<ArrayBuffer>;
   if (nonce.byteLength !== 12 || ciphertext.byteLength < 17) {
     throw new Error('Data backup terenkripsi tidak valid.');
   }
