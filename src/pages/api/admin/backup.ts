@@ -11,7 +11,7 @@ import {
   purgePublicSiteCache,
 } from '../../../lib/cms-admin';
 import { getSupabaseAdmin } from '../../../lib/supabase';
-import { normalizeBackupSections, validateAgendaBackupRows, validateAnnouncementBackupRows } from '../../../lib/backup-validation';
+import { normalizeBackupSections, stripAuditLogsFromBackup, validateAgendaBackupRows, validateAnnouncementBackupRows } from '../../../lib/backup-validation';
 
 export const prerender = false;
 
@@ -20,7 +20,7 @@ const MAX_ROWS_PER_TABLE = 100_000;
 const TABLES = [
   'anggota', 'galeri', 'guru', 'skills', 'announcements', 'agenda_events',
   'site_pages', 'site_page_drafts', 'site_navigation', 'site_sections',
-  'media_assets', 'content_revisions', 'admin_audit_logs',
+  'media_assets', 'content_revisions',
 ] as const;
 function isSafeObjectPath(value: unknown): value is string {
   if (typeof value !== 'string' || !value || value.length > 500) return false;
@@ -137,7 +137,9 @@ export const GET: APIRoute = async ({ request }) => {
     return Response.json({ error: 'Ekspor backup gagal. Periksa fungsi backup pada project Supabase yang terhubung.' }, { status: 503 });
   }
 
-  const serialized = JSON.stringify(data, null, 2);
+  // Audit history is append-only and must not be exported as restorable CMS content.
+  // Keep backward compatibility: restore accepts legacy bundles but ignores this field.
+  const serialized = JSON.stringify(stripAuditLogsFromBackup(data), null, 2);
   const size = new TextEncoder().encode(serialized).byteLength;
   // Sisakan ruang untuk field confirm yang ditambahkan browser sebelum mengirim import.
   if (size > MAX_BACKUP_BYTES - 1024) {

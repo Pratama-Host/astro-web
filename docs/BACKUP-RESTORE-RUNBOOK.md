@@ -4,7 +4,7 @@
 
 | Artefak | Mencakup | Tidak mencakup |
 |---|---|---|
-| CMS JSON (`/api/admin/backup`) | Data CMS pada tabel yang diekspor: pengaturan, anggota, galeri, guru, skills, konten/draft halaman, navigasi, sections, metadata media, revisi, audit, announcements, agenda (setelah migration backup diterapkan) | Schema PostgreSQL, grants/RLS, function/trigger, auth users/config, byte file Storage, Cloudflare configuration/secrets |
+| CMS JSON (`/api/admin/backup`) | Data CMS pada tabel yang diekspor: pengaturan, anggota, galeri, guru, skills, konten/draft halaman, navigasi, sections, metadata media, revisi, announcements, agenda | Schema PostgreSQL, grants/RLS, function/trigger, auth users/config, byte file Storage, Cloudflare configuration/secrets |
 | PostgreSQL logical dump | Schema dan/atau data sesuai opsi dump; bisa dipakai untuk pemulihan database di project terpisah | Objek file Storage; custom role passwords tidak disertakan dalam daily backups Supabase |
 | Storage object copy | Byte file pada bucket, beserta manifest metadata/checksum yang dibuat operator | Schema dan data relasional PostgreSQL |
 | Configuration/secrets inventory | Daftar nama setting, project identifiers, build/runtime compatibility dan prosedur pemulihan secret | Nilai secret tidak boleh dimasukkan ke repo/ZIP/log |
@@ -20,7 +20,8 @@
 - Restore menggunakan upsert berdasarkan primary key, bukan replace-table: row yang tidak ada pada file tidak dihapus. File JSON v1 lama yang tidak punya keys announcement/agenda diterima sebagai collection kosong setelah migration baru diterapkan.
 - Seluruh perubahan restore dilakukan lewat satu RPC/transaksi; jika satu upsert gagal, transaksi harus rollback. Restore bukan alat penghapusan data total.
 - Cache HTML publik di-purge setelah restore berhasil.
-- Isi backup dapat berisi data internal/anggota; simpan terenkripsi, jangan commit ke GitHub, jangan kirim ke ruang publik, dan batasi akses admin.
+- Audit log (`admin_audit_logs`) sengaja tidak disertakan pada export baru: tabel ini append-only dan restore tidak boleh mengubah/mengimpor ulang jejak audit. Bundle lama yang masih memuat field tersebut tetap kompatibel, tetapi field diabaikan.
+- Isi backup tetap dapat berisi data internal/anggota, NIS, draft dan revisi. Endpoint mengirim JSON plaintext (belum ada enkripsi aplikasi); enkripsi file sebelum disimpan atau dipindahkan, gunakan media terenkripsi, jangan commit ke GitHub, jangan kirim ke ruang publik, dan batasi akses.
 
 ## Logical backup PostgreSQL memakai Supabase CLI v3
 
@@ -67,7 +68,8 @@ Belum ada salinan Storage off-site yang terbukti untuk project ini. Sebelum memb
 ## Status pada 14 November 2026
 
 - CMS backup source dan migration: **CODED, NOT DB-APPLIED**.
-- Existing remote backup/export: **read-only function definition inspected**.
+- Existing remote backup/export: **read-only function definition inspected**; RPC export masih menghasilkan field audit, tetapi endpoint baru membuangnya sebelum mengirim file.
+- CMS JSON export encryption: **NOT IMPLEMENTED**; operator must encrypt the downloaded file before storage or transfer.
 - PostgreSQL full dump/off-site copy: **NEEDS_EXTERNAL_BACKUP**.
 - Storage byte copy/manifest/checksum: **NEEDS_EXTERNAL_BACKUP**.
 - Isolated restore drill: **NEEDS_SUPABASE_DISPOSABLE**.

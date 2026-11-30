@@ -1,6 +1,7 @@
 import fallbackData from '../data/G.json';
 import { getSupabaseAdmin, getSupabasePublic, getStorageBucket } from './supabase';
 import { createTtlCache } from './ttl-cache';
+import { deepMergeJson as deepMerge } from './safe-deep-merge';
 import { isAdminRequest } from './admin-auth';
 import { PUBLIC_GALLERY_COLUMNS, PUBLIC_MEMBER_COLUMNS, SHOW_MEMBER_NIS, stripPrivateMemberFields } from './public-data-policy';
 
@@ -35,19 +36,6 @@ function cloneFallback(client?: NonNullable<ReturnType<typeof getSupabaseAdmin>>
   if (Array.isArray(cleaned.namaSiswa)) cleaned.namaSiswa = cleaned.namaSiswa.map(stripPrivateMemberFields);
   if (Array.isArray(cleaned.galeri)) cleaned.galeri = cleaned.galeri.filter((item: JsonRecord) => item?.src);
   return cleaned;
-}
-
-function deepMerge(base: any, override: any): any {
-  if (Array.isArray(override)) return override;
-  if (override === undefined) return base;
-  if (override === null || typeof override !== 'object') return override;
-  const result = base && typeof base === 'object' && !Array.isArray(base) ? { ...base } : {};
-  for (const [key, value] of Object.entries(override)) {
-    result[key] = value && typeof value === 'object' && !Array.isArray(value)
-      ? deepMerge(result[key], value)
-      : value;
-  }
-  return result;
 }
 
 function resolveStorageReference(value: string | null | undefined, client: NonNullable<ReturnType<typeof getSupabaseAdmin>>) {
