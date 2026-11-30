@@ -21,7 +21,7 @@ describe('developer portfolio URL policy', () => {
 
   it('rejects script URLs, credentials, invalid values, and oversized input', () => {
     expect(safePortfolioUrl('javascript:alert(1)', base)).toBeNull();
-    expect(safePortfolioUrl('https://user:pass@example.test', base)).toBe('https://user:pass@example.test');
+    expect(safePortfolioUrl('https://user:pass@example.test', base)).toBeNull();
     expect(safePortfolioUrl('x'.repeat(2049), base)).toBeNull();
     expect(safePortfolioUrl(null, base)).toBeNull();
   });
