@@ -1,6 +1,12 @@
 name: Phase 4 — Live Smoke Monitor
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/middleware.ts'
+      - 'scripts/smoke-live.mjs'
+      - '.github/workflows/phase4-smoke.yml'
   pull_request:
     branches: [main]
     paths:
