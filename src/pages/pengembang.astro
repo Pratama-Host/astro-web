@@ -170,7 +170,7 @@ const legacyTimeline = timelineSource.slice(0, 20).flatMap((entry: any) => {
 });
 
 const databaseSkillNotes = Array.isArray(G.skills) ? G.skills.flatMap((item: any) => typeof item?.nama === 'string' && item.nama.trim() ? [{ name: item.nama.trim(), description: typeof item.desc === 'string' ? item.desc.trim() : '' }] : []).slice(0, 30) : [];
-const personalSkills = Array.isArray(alfredoMember?.skills)
+const personalSkills: string[] = Array.isArray(alfredoMember?.skills)
   ? alfredoMember.skills.map((skill: any) => typeof skill === 'string' ? skill : skill?.nama || skill?.name || skill?.label)
       .filter((skill: unknown) => typeof skill === 'string' && skill.trim()).slice(0, 30)
   : typeof alfredoMember?.skills === 'string'
@@ -199,7 +199,7 @@ const personalSocialLinks = socialPlatforms.flatMap((platform) => {
 const isSectionEnabled = (key: string) => {
   const aliases = key === 'about' || key === 'profile' ? ['profile', 'story'] : [key];
   const rows = aliases.map((alias) => sectionConfig.find((section: any) => section.section_key === alias)).filter(Boolean);
-  return rows.length ? rows[0].enabled !== false : true;
+  return rows.length ? rows[0]?.enabled !== false : true;
 };
 const pageDefinitions: Array<{ id: string; label: string; icon: string; key: string }> = [
   { id: 'about', label: 'Tentang', icon: 'about', key: 'profile' },

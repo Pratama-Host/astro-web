@@ -13,6 +13,10 @@ const configuredSite = (() => {
 
 export default defineConfig({
   site: configuredSite,
+  // Sesi Astro tidak dipakai: autentikasi admin memakai cookie HMAC sendiri
+  // (lihat src/lib/admin-auth.ts). Menonaktifkan sesi mencegah adapter
+  // Cloudflare menuntut binding KV "SESSION" yang tidak pernah kita definisikan.
+  session: false,
   output: 'server',
   adapter: cloudflare({
     imageService: 'compile',

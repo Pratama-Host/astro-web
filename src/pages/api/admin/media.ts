@@ -130,7 +130,7 @@ export const POST: APIRoute = async ({ request }) => {
   if (bodyResult.tooLarge || !bodyResult.bytes) return Response.json({ error: 'Ukuran total upload maksimum 22 MB (termasuk thumbnail).' }, { status: 413 });
   let form: FormData;
   try {
-    const parsedRequest = new Request(request.url, { method: 'POST', headers: request.headers, body: bodyResult.bytes });
+    const parsedRequest = new Request(request.url, { method: 'POST', headers: request.headers, body: bodyResult.bytes as unknown as BodyInit });
     form = await parsedRequest.formData();
   } catch {
     return Response.json({ error: 'Form upload tidak valid.' }, { status: 400 });

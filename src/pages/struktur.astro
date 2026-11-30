@@ -16,11 +16,11 @@ function makeInitials(name = "") {
   return name.split(" ").slice(0, 2).map(w => w[0]?.toUpperCase() || "").join("");
 }
 
-function getExtendedMemberData(nama) {
+function getExtendedMemberData(nama: string) {
   if (!G.namaSiswa) return null;
-  return G.namaSiswa.find((s) => s.nama.toLowerCase() === nama.toLowerCase()) || null;
+  return G.namaSiswa.find((s: any) => s.nama.toLowerCase() === nama.toLowerCase()) || null;
 }
-const firstOrganizationPhoto = G.waliKelas?.foto || G.strukturOrg?.find((member) => Boolean(member.foto))?.foto || null;
+const firstOrganizationPhoto = G.waliKelas?.foto || G.strukturOrg?.find((member: any) => Boolean(member.foto))?.foto || null;
 
 ---
 
@@ -64,7 +64,7 @@ const firstOrganizationPhoto = G.waliKelas?.foto || G.strukturOrg?.find((member)
         {/* Row 2: Ketua & Wakil */}
         {G.strukturOrg && G.strukturOrg.length > 0 && (
           <div class="org-row">
-            {G.strukturOrg.slice(0, 2).map((m, i) => {
+            {G.strukturOrg.slice(0, 2).map((m: any, i: number) => {
               const ext = getExtendedMemberData(m.nama);
               const foto = m.foto || (ext ? ext.foto : "");
               const desc = m.desc || (ext ? ext.desc : "");
@@ -90,7 +90,7 @@ const firstOrganizationPhoto = G.waliKelas?.foto || G.strukturOrg?.find((member)
         {/* Row 3: Sekretaris & Bendahara */}
         {G.strukturOrg && G.strukturOrg.length > 2 && (
            <div class="org-row">
-            {G.strukturOrg.slice(2, 6).map((m, i) => {
+            {G.strukturOrg.slice(2, 6).map((m: any, i: number) => {
               const ext = getExtendedMemberData(m.nama);
               const foto = m.foto || (ext ? ext.foto : "");
               const desc = m.desc || (ext ? ext.desc : "");
@@ -116,7 +116,7 @@ const firstOrganizationPhoto = G.waliKelas?.foto || G.strukturOrg?.find((member)
         {/* Row 4: Others */}
         {G.strukturOrg && G.strukturOrg.length > 6 && (
           <div class="org-row">
-            {G.strukturOrg.slice(6).map((m, i) => {
+            {G.strukturOrg.slice(6).map((m: any, i: number) => {
               const ext = getExtendedMemberData(m.nama);
               const foto = m.foto || (ext ? ext.foto : "");
               const desc = m.desc || (ext ? ext.desc : "");

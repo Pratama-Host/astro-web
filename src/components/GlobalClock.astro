@@ -8,9 +8,9 @@
     function fmt(d: Date) {
       return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
     }
-    function update() {
+    const update = () => {
       el.textContent = fmt(new Date());
-    }
+    };
     update();
     setInterval(update, 1000);
 

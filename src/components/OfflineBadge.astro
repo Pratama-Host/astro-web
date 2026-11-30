@@ -9,9 +9,9 @@ import Icon from './Icon.astro';
 <script>
   const badge = document.getElementById('offline-badge');
   if (badge) {
-    function update() {
+    const update = () => {
       badge.classList.toggle('terlihat', !navigator.onLine);
-    }
+    };
     window.addEventListener('online', update);
     window.addEventListener('offline', update);
     update();

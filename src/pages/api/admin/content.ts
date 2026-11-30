@@ -34,7 +34,7 @@ export const PUT: APIRoute = async ({ request }) => {
   catch { return Response.json({ error: 'JSON tidak valid.' }, { status: 400 }); }
   if (!isPlainRecord(body)) return Response.json({ error: 'Format konten tidak valid.' }, { status: 400 });
 
-  const { data: currentRow, error: readError } = await db.from('site_settings').select('value').eq('key', 'site').maybeSingle();
+  const { data: currentRow, error: readError } = await db.from('site_settings').select('value, updated_at').eq('key', 'site').maybeSingle();
   if (readError) return Response.json({ error: 'Konten saat ini gagal dibaca.' }, { status: 500 });
   const current = isPlainRecord(currentRow?.value) ? currentRow.value : {};
   const next: Record<string, unknown> = { ...current };

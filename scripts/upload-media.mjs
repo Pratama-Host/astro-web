@@ -53,7 +53,7 @@ function resolveSafeSource(value) {
 function readManifest(filePath) {
   let parsed;
   try { parsed = JSON.parse(fs.readFileSync(filePath, 'utf8')); }
-  catch (error) { throw new Error(`Manifest JSON tidak dapat dibaca: ${error instanceof Error ? error.message : 'format tidak valid'}`); }
+  catch (error) { throw new Error(`Manifest JSON tidak dapat dibaca: ${error instanceof Error ? error.message : 'format tidak valid'}`, { cause: error }); }
   if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.files) || parsed.files.length > MAX_MANIFEST_ITEMS) {
     throw new Error(`Manifest harus memiliki array files dengan maksimum ${MAX_MANIFEST_ITEMS} item.`);
   }

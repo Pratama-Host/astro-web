@@ -9,8 +9,8 @@ import '../styles/beranda.css';
 const { site: G, sections: sectionConfig, content: pageContent } = await getPageContext('/', Astro.request);
 const cmsTeachersEyebrow = pageContent.teachersEyebrow || "Tim Pengajar";
 const cmsTeachersTitle = pageContent.teachersTitle || "Arsitek Kompetensi Kami";
-const sectionVisible = (key) => sectionConfig.find((item) => item.section_key === key)?.enabled !== false;
-const sectionOrder = (key, fallback) => sectionConfig.find((item) => item.section_key === key)?.sort_order ?? fallback;
+const sectionVisible = (key: string) => sectionConfig.find((item) => item.section_key === key)?.enabled !== false;
+const sectionOrder = (key: string, fallback: number) => sectionConfig.find((item) => item.section_key === key)?.sort_order ?? fallback;
 const hero = G.hero || {};
 
 // Utility functions for pre-rendering
@@ -70,7 +70,7 @@ const hasAbout = Boolean(visi || misi.length || prestasi.length || motto);
     <section class="stats-section reveal" aria-label="Statistik kelas" style={`order:${sectionOrder("stats",1)}`}>
       <div class="wadah">
         <div id="strip-statistik" class="strip-statistik">
-          {stats.map((s) => (
+          {stats.map((s: any) => (
             <div class="stat-cell reveal">
               <div class="stat-num" data-target={s.angka} data-suffix={s.suffix || ""}>
                 0{s.suffix || ""}
@@ -91,7 +91,7 @@ const hasAbout = Boolean(visi || misi.length || prestasi.length || motto);
         <h2 class="sec-title">{cmsTeachersTitle}</h2>
       </div>
       <div class="grid-guru">
-        {guru.map((g, i) => (
+        {guru.map((g: any, i: number) => (
           <div class="card guru-card card-accent-top reveal" style={`--d: ${i * 0.08}s`}>
             <div class="avatar lg avatar-ring" style="margin:0 auto 14px">
               {g.foto ? (
@@ -108,7 +108,7 @@ const hasAbout = Boolean(visi || misi.length || prestasi.length || motto);
             <blockquote class="guru-quote">{g.quote}</blockquote>
             <div class="guru-power-label">// POWER LEVEL</div>
             <div class="guru-bars">
-              {(g.expertise || []).map((e) => (
+              {(g.expertise || []).map((e: any) => (
                 <div class="guru-bar-item">
                   <div class="guru-bar-meta">
                     <span>{e.label}</span>

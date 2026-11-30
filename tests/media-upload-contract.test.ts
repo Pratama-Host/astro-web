@@ -9,7 +9,7 @@ describe('media upload allowlist and batch safety contract', () => {
   it('keeps active SVG out of both the endpoint and batch uploader', () => {
     expect(validator).toContain('SVG sengaja tidak diterima');
     expect(api).toContain('SVG/HTML/script tidak diizinkan');
-    expect(uploader).not.toMatch(/\.svg['\"]\s*:/i);
+    expect(uploader).not.toMatch(/\.svg['"]\s*:/i);
   });
 
   it('validates file signatures and caps size before upload', () => {
