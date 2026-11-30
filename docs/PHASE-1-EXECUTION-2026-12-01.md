@@ -2,72 +2,65 @@
 
 ## Status
 
-**SOURCE IMPLEMENTATION: CI PASS**  
-**HOSTED DATABASE: BLOCKED — NOT MODIFIED**  
-**FASE 1: BELUM MEMENUHI EXIT CRITERIA**
+**SOURCE IMPLEMENTATION: CI RE-RUN REQUIRED AFTER BACKUP CRYPTO CHANGES**  
+**SUPABASE PRODUCTION-CLONE: DATABASE CHANGES APPLIED AND SMOKE TESTS PASS**  
+**MAIN / PRODUCTION UTAMA: NOT TOUCHED; NO DEPLOYMENT**
 
-Pekerjaan source berada pada branch `work/phase-1-trusted-data` dan Pull Request #10 (draft). `main` tidak diubah dan tidak ada deployment.
+Source berada pada branch `work/phase-1-trusted-data` dan Pull Request #10. Semua perubahan database pada sesi ini diterapkan ke Supabase project `qwffhznzcjorhapzzklr` yang oleh pemilik proyek dinyatakan sebagai production-clone. Tidak ada DDL, data mutation, Storage mutation, atau deployment yang diarahkan ke production utama.
 
-## Perubahan source
+## Implementasi Fase 1
 
 | Item roadmap | Status | Bukti |
 |---|---|---|
-| B-02 — prototype pollution | SELESAI | `src/lib/safe-deep-merge.ts`; key `__proto__`, `constructor`, `prototype` disaring pada base dan override |
-| D-03 — audit log pada backup | SELESAI DI LAPISAN API | Export endpoint menghapus `admin_audit_logs`; bundle lama tetap diterima, tetapi audit tidak diimpor |
-| D-04 — enkripsi/retensi backup | BELUM SELESAI | Dokumentasi mengklasifikasikan JSON export sebagai plaintext privat; enkripsi aplikasi dan retensi otomatis belum dibuat |
-| D-05 — trigger `updated_at` | BLOCKED | 13 tabel memiliki kolom `updated_at`, tetapi tidak ditemukan trigger pada tabel-tabel tersebut |
-| D-06 — indeks parsial `visible` | BLOCKED | Tidak ditemukan indeks `visible` pada `anggota` dan `galeri` |
-| D-07 — default privileges | BLOCKED | Default ACL `supabase_admin` pada hosted masih memberi hak luas ke `anon` dan `authenticated` |
-| D-08 — Storage draft/private | PARTIAL MITIGATION | Upload baru memakai UUID penuh pada object path, tetapi bucket `astro` tetap publik dan path lama tetap dapat diakses publik; private bucket/signed URL belum diterapkan |
-| D-09 — RLS | READ-ONLY VERIFIED | 17/17 tabel public memiliki RLS aktif; smoke test belum dijalankan pada disposable |
-| B-06 — envelope API | SELESAI | Semua JSON `/api/admin/*` mendapat boolean `ok`, field lama `data`, `snapshot`, dan `error` dipertahankan |
+| B-02 — prototype pollution | SELESAI | `src/lib/safe-deep-merge.ts`; key `__proto__`, `constructor`, `prototype` disaring dari base dan override |
+| D-03 — audit log pada backup | SELESAI | Export API membuang `admin_audit_logs`; restore RPC tidak memasukkan audit logs; bundle lama tetap kompatibel |
+| D-04 — enkripsi/retensi backup | SELESAI DI SOURCE + RETENSI DB AKTIF | Export baru AES-256-GCM; kunci diturunkan via HKDF-SHA-256 dari `ADMIN_SESSION_SECRET`; nonce 96-bit acak; import terenkripsi didekripsi server-side; plaintext legacy import tetap didukung. Snapshot internal disimpan di schema privat. pg_cron menghapus snapshot >30 hari sambil menyimpan 10 terbaru; riwayat cron >7 hari dibersihkan |
+| D-05 — trigger `updated_at` | SELESAI DI CLONE | Trigger `BEFORE UPDATE` pada 13 tabel: `site_settings`, `anggota`, `site_page_drafts`, `announcements`, `agenda_events`, `site_pages`, `site_sections`, `site_navigation`, `media_assets`, `guru`, `skills`, `galeri`, `admin_users` |
+| D-06 — indeks parsial `visible` | SELESAI DI CLONE | `anggota_public_visible_order_idx (urutan, nama) WHERE visible IS TRUE`; `galeri_public_visible_order_idx (urutan) WHERE visible IS TRUE` |
+| D-07 — default privileges | VERIFIED / PLATFORM LIMITATION DOCUMENTED | Default ACL untuk objek yang dibuat `postgres` di `public` tidak memberi akses table/sequence/function kepada `anon` atau `authenticated`. ACL internal `supabase_admin` tidak dapat diubah oleh project owner menurut Supabase KB; tidak dicoba diakali |
+| D-08 — Storage path | SELESAI SEBAGAI ALTERNATIF TOKEN ACAK | Upload baru memakai UUID penuh pada object path dan thumbnail version token. Bucket `astro` tetap publik agar kontrak `getPublicUrl()` dan halaman publik tidak rusak; objek lama tidak otomatis mendapat token path baru |
+| D-09 — RLS | SELESAI DIVERIFIKASI PADA CLONE | `supabase/smoke/anon-access-smoke.sql` PASS; `supabase/smoke/cms-rpc-smoke.sql` PASS dan berakhir `ROLLBACK` |
+| B-06 — envelope API | SELESAI | JSON `/api/admin/*` mendapat boolean `ok`; field lama dipertahankan |
 | B-07 — helper auth | SELESAI | 14 route CMS memakai `requireAdminApi()` |
-| Tata kelola konten | SELESAI DI SOURCE, CMS AKTIF MENUNGGU REVIEW | Statistik beranda dihitung dari koleksi publik; fallback dan empty state diperbaiki; konten hosted tidak diubah |
+| Tata kelola konten | SELESAI DI SOURCE | Statistik beranda dihitung dari koleksi; fallback dan empty state diperbaiki. Konten CMS aktif tidak ditimpa |
 
-## Pemeriksaan Supabase hosted (read-only)
+## Snapshot dan retensi
 
-Project ref: `qwffhznzcjorhapzzklr`.
+- Snapshot pra-perubahan dibuat sebelum DDL: `2d48e9a4-e3b4-4b86-973d-bf8bcc226c2d`.
+- `pg_cron` versi 1.6.4 aktif pada clone.
+- Job `astro-cms-snapshot-retention`: setiap hari 03:17 UTC; hapus snapshot lebih tua dari 30 hari, kecuali 10 snapshot terbaru.
+- Job `astro-cron-run-history-retention`: setiap hari 03:27 UTC; hapus riwayat cron lebih tua dari 7 hari.
+- Kedua job diverifikasi tercatat dan aktif.
+- Snapshot `backup_private.cms_snapshots` tetap berupa payload JSON di schema privat (RLS aktif tanpa policy publik); enkripsi aplikasi AES-256-GCM berlaku pada file export/import. Database storage at-rest dikelola platform.
 
-- Histori migrasi remote: **40** versi.
-- File migrasi pada repository: **13**.
-- Tidak tersedia Supabase branch/disposable pada project saat pemeriksaan.
-- Seluruh 17 tabel public yang diperiksa memiliki RLS aktif.
-- Tidak ditemukan trigger `updated_at` pada 13 tabel yang memiliki kolom tersebut.
-- Tidak ditemukan indeks yang menggunakan kolom `visible` pada tabel `anggota` dan `galeri`.
-- Default privileges milik `supabase_admin` masih memberi `anon` dan `authenticated` hak table/sequence/function yang luas untuk objek baru.
-- Bucket `astro` bersifat publik, batas file 20 MiB, dan memakai allowlist MIME. Upload baru kini memakai UUID penuh pada object path; ini mengurangi kemungkinan path ditebak, tetapi bukan pengganti otorisasi private bucket.
-- `admin_audit_logs` memiliki trigger konteks aktor serta trigger penolak update/delete. Fungsi restore tidak memasukkan tabel tersebut ke daftar tabel yang dipulihkan. Fungsi export database masih menghasilkan field audit; endpoint aplikasi sekarang membuang field tersebut sebelum mengirim file.
+## Migration dan rekonsiliasi
+
+- Histori remote pada clone setelah perubahan: **42 versi**.
+- Repository branch semula memiliki 13 migration files; dua migration Fase 1 baru ditambahkan, sehingga source saat ini memiliki 15 migration files.
+- Dua migration baru yang cocok dengan versi remote:
+  - `20261130174613_phase1_updated_at_triggers_and_public_partial_indexes.sql`
+  - `20261130174832_phase1_backup_snapshot_retention.sql`
+- Histori penuh 42 remote vs 15 lokal belum direkonsiliasi. Karena itu, jangan gunakan `db push` atau `migration repair` pada project lain/main berdasarkan branch ini sebelum pemetaan lengkap dilakukan. Perubahan Fase 1 yang dibutuhkan telah diterapkan langsung ke clone dan tercatat dalam migration history.
+- Supabase `supabase_admin` default ACL yang dikelola platform tidak dapat dicabut dari project SQL. Pemeriksaan smoke membatasi klaim ke role creator `postgres`, yang memang dapat dikendalikan project owner.
+
+## Smoke test database
+
+1. `supabase/smoke/anon-access-smoke.sql` — PASS (DO block selesai tanpa exception).
+2. `supabase/smoke/cms-rpc-smoke.sql` — PASS (DO block selesai tanpa exception; keseluruhan transaksi diakhiri `ROLLBACK`).
+3. Verifikasi indeks parsial — PASS, dua index ditemukan di `pg_indexes`.
+4. Verifikasi trigger — PASS, 13 trigger terpasang.
+5. Verifikasi cron — PASS, extension 1.6.4 dan dua job aktif.
+6. Snapshot pra-perubahan — PASS, ID tercatat di atas.
 
 ## Verifikasi source
 
-GitHub Actions pada commit `af071e56e9b643c8e0f0b647ec2a760d2b58b34f`:
+Perubahan enkripsi backup dan UI import/export baru saja ditambahkan setelah CI terakhir yang mencatat 92/92 test lulus. Karena itu, status CI lama tidak boleh dipakai sebagai bukti final untuk perubahan terakhir. Jalankan ulang workflow GitHub Actions pada head branch terbaru dan pastikan test baru `backup-crypto.test.ts`, Astro check, ESLint, dan build lulus.
 
-- `npm ci` — PASS
-- `npm audit --audit-level=high` — PASS (terdapat temuan moderate yang tidak memenuhi ambang gate)
-- `astro check` — 0 error, 0 warning, 2 hint
-- ESLint — PASS
-- Vitest — **18 file, 91 test PASS**
-- `astro build` — PASS
+## Batas yang masih berlaku
 
-CI memvalidasi source pada runner GitHub. Pemeriksaan tersebut tidak membuktikan RLS runtime, migrasi, Storage, atau deploy hosted.
-
-## Mengapa pekerjaan database dihentikan
-
-Repository memiliki 13 migration file sementara hosted mencatat 40 versi, termasuk versi remote yang tidak ada di lokal dan versi lokal yang tidak muncul pada histori remote. Menjalankan `db push`, `migration repair`, reset, atau DDL langsung pada project aktif tanpa rekonsiliasi berisiko membuat histori dan skema semakin berbeda.
-
-Tidak ada database, Storage, maupun konten hosted yang diubah. Tidak ada migration baru yang dibuat atau diterapkan. Tidak tersedia disposable branch untuk menguji migrasi dengan aman.
-
-## Pekerjaan wajib sebelum Fase 1 dapat dinyatakan selesai
-
-1. Siapkan Supabase disposable/staging yang disetujui dan pastikan biaya/retensinya diketahui.
-2. Rekonsiliasi seluruh 40 versi remote terhadap 13 file lokal; bandingkan definisi function, policy, grant, trigger, index, dan schema.
-3. Setelah histori selaras, buat migration baru melalui Supabase CLI.
-4. Uji trigger `updated_at`, indeks parsial, dan default privileges di disposable.
-5. Jalankan smoke test RLS/anon dan RPC CMS pada disposable.
-6. Tentukan pemisahan media publik dan draft. Upload baru memakai UUID penuh sebagai mitigasi sementara; jangan ubah bucket `astro` menjadi private sebelum signed URL dan rendering publik diuji.
-7. Putuskan enkripsi export dan retensi backup; saat ini CMS JSON masih plaintext.
-8. Review dan setujui konten CMS aktif sebelum visi/misi/prestasi diubah.
-
-## Batas eksekusi
-
-Clone lokal tidak berhasil disiapkan pada runtime ini. Source diperiksa dan diperbarui melalui integrasi GitHub (blob/tree/commit) pada branch terpisah. Karena itu, pengujian dilakukan oleh GitHub Actions, bukan command lokal. Tidak ada klaim bahwa aplikasi sudah di-deploy atau database sudah dimigrasikan.
+- Tidak ada deployment ke Cloudflare Worker dalam pekerjaan ini.
+- Tidak ada perubahan pada production utama.
+- Bucket Storage tetap publik; mitigasi token acak berlaku untuk objek baru, sedangkan media lama tetap memiliki path lama.
+- Snapshot internal tidak memakai application-level encryption; aksesnya dibatasi oleh schema privat dan RLS.
+- Full logical dump PostgreSQL dan salinan byte Storage off-site bukan deliverable Fase 1 pada roadmap; keduanya tetap bagian dari pemulihan bencana/operasional.
+- Konten CMS aktif tidak diubah karena itu merupakan materi publik yang perlu persetujuan pemilik konten.
