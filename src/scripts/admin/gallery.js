@@ -197,8 +197,8 @@ $("gallery-upload-form").addEventListener("submit", async (e) => {
       `${files.length} foto berhasil diunggah.`,
       true,
     );
-    await loadGallery();
-    await loadMedia();
+    await loadGallery(1);
+    await loadMedia(1);
     await loadDashboard();
   } catch (e) {
     setStatus("gallery-upload-status", e.message);
