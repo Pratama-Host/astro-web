@@ -49,9 +49,11 @@ Jangan mengganti `TODO` menjadi `VERIFIED` hanya karena kode terlihat benar.
 **Kriteria selesai:** `docs/DATABASE-STATE.md` memuat source version, target identifier non-secret, migration version, status setiap objek, mismatch, tingkat risiko, tindakan berikut, dan bukti pembacaan. Semua ketidakpastian ditandai.
 
 ### DB-02 — Verifikasi backup/restore aktual dan cakupan domain
-**Status:** CODED — DB-APPLY PENDING · **Dependensi:** DB-01 · **Dampak:** P0
+**Status:** READ-ONLY RUNTIME-VERIFIED ON CLONE — RESTORE ROUND-TRIP NEEDS DISPOSABLE · **Dependensi:** DB-01 · **Dampak:** P0
 
-**Eksekusi 14-11-2026:** definisi RPC aktif diperiksa dan terbukti belum mengekspor `announcements`/`agenda_events`. Migration aditif, normalizer legacy v1, validator, dan smoke SQL ditulis. Belum `DB-APPLIED`; backup JSON lama tetap dapat diterima setelah migration baru diterapkan.
+**Pembaruan 1-12-2026:** inspeksi read-only pada Supabase clone `qwffhznzcjorhapzzklr` menunjukkan RPC export aktif sudah mengeluarkan array `announcements` dan `agenda_events`; keduanya tercatat sebagai array kosong pada snapshot agregat saat inspeksi. RPC export dimiliki `postgres`, memakai `SECURITY INVOKER` dengan `search_path` tetap, tidak dapat dieksekusi oleh `anon`/`authenticated`, dan dapat dieksekusi `service_role`. RPC export juga mengembalikan `admin_audit_logs`, tetapi API source membuang bagian tersebut dengan `stripAuditLogsFromBackup()` sebelum file diberikan ke admin.
+
+Restore aktif sudah berkembang dibanding migration lokal lama: fungsi inti menerima `(jsonb, text, text, uuid, text)` untuk mode `merge|replace` dan state fingerprint; wrapper kompatibilitas `(jsonb, uuid, text)` tetap tersedia dan API source saat ini memanggil wrapper melalui `p_bundle`. Kedua overload hanya dapat dieksekusi `service_role`. Source migration `20261114150000_cms_backup_announcements_agenda.sql` tidak mewakili seluruh implementasi remote yang lebih baru. Histori saat ini 42 versi remote vs 15 file lokal; jangan menjalankan `db push`, migration repair, atau migration lama sebelum rekonsiliasi. Round-trip restore belum dijalankan karena smoke SQL mensyaratkan target disposable.
 
 **Source:** `src/pages/api/admin/backup.ts`, RPC `export_tkj_cms_backup()` dan `restore_tkj_cms_backup(jsonb)`, migration baseline, migration announcements, smoke SQL.
 
