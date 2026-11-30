@@ -296,7 +296,7 @@ export async function getSiteData(): Promise<JsonRecord> {
     if (teachersResult.data?.length === PUBLIC_QUERY_LIMITS.teachers) console.warn('[data:getSiteData] batas guru publik tercapai; evaluasi pagination.');
     if (skillsResult.data?.length === PUBLIC_QUERY_LIMITS.skills) console.warn('[data:getSiteData] batas skills publik tercapai; evaluasi pagination.');
     const resolvedSettings = resolveNestedStorageReferences(storedSettings || {}, client);
-    const result: JsonRecord = deepMerge(fallback, resolvedSettings);
+    const result: JsonRecord = deepMerge<JsonRecord>(fallback, resolvedSettings);
 
     if (!membersResult.error && membersResult.data) {
       const members = membersResult.data.filter((row: JsonRecord) => row.visible !== false).map((row) => mapMember(row, client));

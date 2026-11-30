@@ -13,11 +13,11 @@ describe('deepMergeJson prototype pollution protection', () => {
     const override = JSON.parse(
       '{"safe":{"value":1},"__proto__":{"polluted":true},"constructor":{"prototype":{"polluted":true}},"nested":{"prototype":{"polluted":true},"ok":true}}',
     );
-    const result = deepMergeJson({}, override) as Record<string, any>;
+    const result = deepMergeJson({}, override) as Record<string, unknown>;
 
     expect(result).toEqual({ safe: { value: 1 }, nested: { ok: true } });
     expect(Object.prototype).not.toHaveProperty('polluted');
-    expect({}.polluted).toBeUndefined();
+    expect(Reflect.get({}, 'polluted')).toBeUndefined();
   });
 
   it('also sanitizes dangerous keys already present in the base object', () => {

@@ -15,17 +15,17 @@ function copySafeJson(value: unknown): unknown {
     if (UNSAFE_KEYS.has(key)) continue;
     result[key] = copySafeJson(entry);
   }
-  return result;
+  return result as T;
 }
 
 /**
  * Merge JSON records without allowing prototype-related property names to
  * enter the result. Supabase JSONB values are untrusted input at this boundary.
  */
-export function deepMergeJson(base: unknown, override: unknown): unknown {
-  if (Array.isArray(override)) return copySafeJson(override);
-  if (override === undefined) return copySafeJson(base);
-  if (!isPlainRecord(override)) return override;
+export function deepMergeJson<T = unknown>(base: unknown, override: unknown): T {
+  if (Array.isArray(override)) return copySafeJson(override) as T;
+  if (override === undefined) return copySafeJson(base) as T;
+  if (!isPlainRecord(override)) return override as T;
 
   const result = (isPlainRecord(base) ? copySafeJson(base) : {}) as Record<string, unknown>;
   for (const [key, value] of Object.entries(override)) {
