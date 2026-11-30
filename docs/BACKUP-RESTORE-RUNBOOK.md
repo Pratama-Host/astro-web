@@ -16,7 +16,7 @@
 - Endpoint export: `GET /api/admin/backup`; restore: `POST /api/admin/backup` dengan sesi admin dan konfirmasi eksplisit.
 - Limit request/hasil: 20 MiB; maximum 100.000 row per collection.
 - Bundle mempertahankan identifier format historis `tkj-xi9-cms-backup`, version `1` untuk kompatibilitas file lama. Nama file unduhan baru menggunakan `tkj-xii9-cms-YYYY-MM-DD.enc.json`.
-- Dua collection yang hilang pada fungsi export aktif saat audit adalah `announcements` dan `agenda_events`. Migration `20261114150000_cms_backup_announcements_agenda.sql` dan validator TS memasukkannya. **Migration belum diterapkan**, sehingga endpoint aktif belum otomatis memperoleh cakupan baru.
+- Audit awal menemukan dua collection belum masuk ekspor. Pemeriksaan read-only pada clone tanggal 1 Desember 2026 kini memastikan RPC `export_tkj_cms_backup()` aktif mengembalikan array `announcements` dan `agenda_events`. Namun fungsi restore remote telah berevolusi melalui migration sesudah source lokal; histori remote 42 versi vs 15 file lokal. Migration `20261114150000_cms_backup_announcements_agenda.sql` adalah versi source lama, bukan salinan lengkap fungsi remote saat ini. Jangan menjalankan migration lokal atau `db push` sebelum rekonsiliasi penuh.
 - Restore menggunakan upsert berdasarkan primary key, bukan replace-table: row yang tidak ada pada file tidak dihapus. File JSON v1 lama yang tidak punya keys announcement/agenda diterima sebagai collection kosong setelah migration baru diterapkan.
 - Seluruh perubahan restore dilakukan lewat satu RPC/transaksi; jika satu upsert gagal, transaksi harus rollback. Restore bukan alat penghapusan data total.
 - Cache HTML publik di-purge setelah restore berhasil.
