@@ -2,6 +2,8 @@
 import { $, api, safeText, setStatus, ui } from "./core.js";
 import { loadDashboard } from "./shell.js";
 
+const revisionPagination = { page: 1, pageSize: 20, total: 0, totalPages: 1, hasPrevious: false, hasMore: false };
+
 $("export-backup").addEventListener("click", async () => {
   try {
     const response = await fetch("/api/admin/backup", {
@@ -66,11 +68,24 @@ $("import-backup-file").addEventListener("change", async () => {
   }
 });
 
-async function loadRevisions() {
+async function loadRevisions(page = revisionPagination.page) {
   const slug = $("revision-page").value;
-  const payload = await api(
-    `/api/admin/revisions?slug=${encodeURIComponent(slug)}`,
-  );
+  const params = new URLSearchParams({
+    slug,
+    page: String(page),
+    pageSize: String(revisionPagination.pageSize),
+  });
+  const payload = await api(`/api/admin/revisions?${params}`);
+  Object.assign(revisionPagination, {
+    page: payload.page || page,
+    total: payload.total || 0,
+    totalPages: payload.totalPages || 1,
+    hasPrevious: payload.hasPrevious === true,
+    hasMore: payload.hasMore === true,
+  });
+  $("revision-prev").disabled = !revisionPagination.hasPrevious;
+  $("revision-next").disabled = !revisionPagination.hasMore;
+  $("revision-page-label").textContent = `Halaman ${revisionPagination.page} dari ${revisionPagination.totalPages} · ${revisionPagination.total} versi`;
   const root = $("revision-list");
   root.replaceChildren();
   if (!payload.data?.length) {
@@ -125,7 +140,15 @@ async function loadRevisions() {
 }
 
 $("revision-page").addEventListener("change", () =>
-  loadRevisions().catch((e) => setStatus("revision-status", e.message)),
+  loadRevisions(1).catch((e) => setStatus("revision-status", e.message)),
+);
+
+$("revision-prev").addEventListener("click", () =>
+  loadRevisions(Math.max(1, revisionPagination.page - 1)).catch((e) => setStatus("revision-status", e.message)),
+);
+
+$("revision-next").addEventListener("click", () =>
+  loadRevisions(revisionPagination.page + 1).catch((e) => setStatus("revision-status", e.message)),
 );
 
 document.querySelector('[data-view="system"]').addEventListener("click", () => {
