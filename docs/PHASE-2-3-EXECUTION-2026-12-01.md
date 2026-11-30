@@ -23,7 +23,7 @@ Seluruh perubahan berada pada branch `work/phase-2-3-ux-cms`, diturunkan dari `m
 | Target sentuh | SELESAI SEBAGIAN | Kontrol header 44px; pengecualian 40px dipertahankan pada ≤360px |
 | CSS ratchet | SELESAI TERUKUR | `animasi.css` 33→31; `dasar.css` 19→17; `admin.css` 7→6 `!important` |
 | Redesign semua halaman | PARSIAL | Shared finishing layer sebelumnya dipertahankan; belum ada redesign visual mendalam per halaman |
-| Pemecahan developer portfolio monolith | BELUM | Memerlukan visual regression per modul, tidak dipotong otomatis |
+| Pemecahan developer portfolio monolith | PARSIAL | Lapisan finishing/responsif dipisah ke `developer-portfolio-finish.css`; helper URL dan clipboard dipisah ke `developer-portfolio-utils.js`/`developer-portfolio-clipboard.js`; entry script utama masih perlu dipecah per domain |
 | Audit visual/WCAG seluruh viewport | BELUM DIVERIFIKASI | CI tidak menjalankan browser visual/keyboard audit pada viewport 320–1440px |
 
 ## Fase 3 — CMS dan operasional
@@ -51,6 +51,8 @@ Seluruh perubahan berada pada branch `work/phase-2-3-ux-cms`, diturunkan dari `m
 - `src/components/Intro.astro`, `src/scripts/beranda.js`, `src/styles/beranda.css`: intro beralih ke welcome notice non-blocking.
 - `src/pages/404.astro`: scroll tidak dikunci dan animasi terminal periodik dihapus.
 - `src/styles/dasar.css`, `src/styles/ui.css`, `src/styles/animasi.css`: token, focus, responsive header, reduced motion, penghapusan tema mati, dan ratchet CSS.
+- `src/styles/developer-portfolio-finish.css`: finishing/responsive layer dipisah dari stylesheet portfolio utama tanpa mengubah urutan import.
+- `src/scripts/developer-portfolio-utils.js` dan `src/scripts/developer-portfolio-clipboard.js`: helper URL dan clipboard dipisah dari entry IIFE; masing-masing memiliki unit test.
 - `src/lib/pagination.ts`: parser pagination dengan batas page/pageSize dan metadata.
 - API `anggota`, `gallery`, `media`, `announcements`, `revisions`: pagination server-side.
 - Admin UI `members.js`, `gallery.js`, `media.js`, `announcements.js`, `system.js`: pagination state/control; pencarian anggota server-side dan media debounce.
@@ -94,3 +96,8 @@ CI branch akan dicatat setelah workflow GitHub Actions selesai. Status build/tes
 ## Kesimpulan eksekusi
 
 Fase 2 dan 3 telah **diimplementasikan, divalidasi CI, digabung, serta dideploy ke Worker production-clone** untuk cakupan yang dijelaskan dalam laporan ini. Batas yang tercantum pada bagian sebelumnya tetap menjadi backlog/pekerjaan lanjutan dan tidak dianggap lulus secara otomatis hanya karena build berhasil.
+
+
+## Follow-up modularisasi — 1 Desember 2026
+
+Setelah PR #13, satu follow-up source branch memusatkan reduced-motion guard global ke `dasar.css` (termasuk `scroll-behavior: auto`) dan menghapus salinan duplikat dari `ui.css`. CSS ratchet baseline yang sekarang diuji: 295 deklarasi `!important` total. Portfolio finishing/responsif dipecah ke file baru; helper URL dan clipboard diekstrak ke modul terpisah dengan pengujian khusus. Pemisahan seluruh navigasi/quote/story controller portfolio masih bertahap.
