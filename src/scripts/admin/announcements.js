@@ -311,6 +311,14 @@ $("announcement-form").addEventListener("submit", async (event) => {
     };
   }
 
+  const previous = id ? state.items.find((item) => item.id === id) : null;
+  if (payload.status === "published" && previous?.status !== "published") {
+    if (!confirm("Terbitkan item ini sekarang? Informasi akan terlihat oleh pengunjung sesuai jadwal publikasinya.")) return;
+  }
+  if (payload.status === "archived" && previous?.status !== "archived") {
+    if (!confirm("Arsipkan item ini? Item tidak lagi ditampilkan sebagai konten aktif.")) return;
+  }
+
   const button = $("announcement-save");
   button.disabled = true;
   setStatus("announcement-status", id ? "Menyimpan perubahan…" : "Menyimpan item…");
@@ -321,7 +329,8 @@ $("announcement-form").addEventListener("submit", async (event) => {
       body: JSON.stringify(payload),
     });
     resetForm();
-    await loadAnnouncements();
+    state.page = 1;
+    await loadAnnouncements(1);
     setStatus("announcement-status", "Item berhasil disimpan.", true);
   } catch (error) {
     setStatus(
